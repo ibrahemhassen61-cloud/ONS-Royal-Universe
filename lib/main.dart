@@ -83,17 +83,23 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class RoomScreen extends StatelessWidget {
+class RoomScreen extends StatefulWidget {
   final String name;
   const RoomScreen({required this.name, super.key});
   @override
+  State<RoomScreen> createState() => _RoomScreenState();
+}
+
+class _RoomScreenState extends State<RoomScreen> {
+  int micCount = 12;
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(name, style: const TextStyle(color: gold))),
+      appBar: AppBar(title: Text(widget.name, style: const TextStyle(color: gold)), actions: [PopupMenuButton<int>(tooltip: 'إعدادات مالك الغرفة', icon: const Icon(Icons.settings), onSelected: (value) => setState(() => micCount = value), itemBuilder: (_) => [4, 6, 8, 12].map((n) => PopupMenuItem(value: n, child: Text('$n مايكات'))).toList())]),
       body: Column(
         children: [
           const SizedBox(height: 20),
-          const Text('12 مقعدًا صوتيًا', style: TextStyle(fontSize: 20, color: gold)),
+          Text('$micCount مقاعد صوتية', style: const TextStyle(fontSize: 20, color: gold)),
           const SizedBox(height: 16),
           Expanded(
             child: GridView.builder(
@@ -101,7 +107,7 @@ class RoomScreen extends StatelessWidget {
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4, mainAxisSpacing: 20, crossAxisSpacing: 12,
               ),
-              itemCount: 12,
+              itemCount: micCount,
               itemBuilder: (context, index) => Column(
                 children: [
                   const CircleAvatar(radius: 26, backgroundColor: Color(0xFF332B3C), child: Icon(Icons.mic_off, color: gold)),
