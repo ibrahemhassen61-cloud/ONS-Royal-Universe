@@ -24,6 +24,10 @@ jobs:
       - name: Patch legacy Zego Gradle repositories
         run: |
           find "$HOME/.pub-cache/hosted/pub.dev" -path '*/android/build.gradle' -type f -print0 | xargs -0 -r sed -i 's/jcenter()/mavenCentral()/g'
+      - name: Install Android API 37
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" || true
+          sed -i -E 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/; s/compileSdk flutter.compileSdkVersion/compileSdk 37/' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null || true
       - name: Build APK
         run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
