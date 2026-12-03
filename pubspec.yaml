@@ -8,5 +8,6 @@ dependencies:
   flutter:
     sdk: flutter
   shared_preferences: ^2.3.2
+  zego_uikit_prebuilt_live_audio_room: any
 flutter:
   uses-material-design: true
