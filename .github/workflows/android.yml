@@ -28,6 +28,22 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" || true
           sed -i -E 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/; s/compileSdk flutter.compileSdkVersion/compileSdk 37/' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null || true
+      - name: Align Android compile SDK in Flutter plugins
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path.home() / '.pub-cache/hosted/pub.dev'
+          count = 0
+          for p in root.glob('*/android/build.gradle'):
+              original = p.read_text()
+              updated = re.sub(r'(?m)^(\s*)compileSdkVersion\s*(?:=\s*)?\d+', r'\g<1>compileSdkVersion 37', original)
+              updated = re.sub(r'(?m)^(\s*)compileSdk\s*(?:=\s*)?\d+', r'\g<1>compileSdk 37', updated)
+              if updated != original:
+                  p.write_text(updated)
+                  count += 1
+          print(f'Updated compile SDK in {count} plugin Gradle files')
+          PY
       - name: Build APK
         run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
