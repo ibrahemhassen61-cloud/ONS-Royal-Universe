@@ -39,6 +39,14 @@ jobs:
               original = p.read_text()
               updated = re.sub(r'(?m)^(\s*)compileSdkVersion\s*(?:=\s*)?\d+', r'\g<1>compileSdkVersion 37', original)
               updated = re.sub(r'(?m)^(\s*)compileSdk\s*(?:=\s*)?\d+', r'\g<1>compileSdk 37', updated)
+              updated = updated.replace('flutter.compileSdkVersion', '37')
+              if updated != original:
+                  p.write_text(updated)
+                  count += 1
+          for p in root.glob('*/android/build.gradle.kts'):
+              original = p.read_text()
+              updated = original.replace('flutter.compileSdkVersion', '37')
+              updated = re.sub(r'(?m)^(\s*)compileSdk\s*=\s*\d+', r'\g<1>compileSdk = 37', updated)
               if updated != original:
                   p.write_text(updated)
                   count += 1
