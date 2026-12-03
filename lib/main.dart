@@ -1,3 +1,5 @@
+import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
+import 'config/zego_config.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -114,6 +116,49 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   int micCount = 12;
+  String get roomId {
+    var hash = 2166136261;
+    for (final unit in widget.name.codeUnits) {
+      hash = ((hash ^ unit) * 16777619) & 0xffffffff;
+    }
+    return 'ons_${hash.toRadixString(16)}';
+  }
+  Future<void> _joinVoice() async {
+    final tokenController = TextEditingController();
+    final token = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('تجربة الصوت المباشر'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('أدخل رمز اختبار مؤقتًا من ZEGOCLOUD. لا تدخل AppSign أو ServerSecret. هذا الاختبار ليس نظام دخول نهائيًا.'),
+          TextField(controller: tokenController, decoration: const InputDecoration(labelText: 'Temporary Token'), maxLines: 2),
+        ]),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, tokenController.text.trim()), child: const Text('دخول'))],
+      ),
+    );
+    if (token == null || token.isEmpty || !mounted) return;
+    final prefs = await SharedPreferences.getInstance();
+    var userId = prefs.getString('zego_test_user_id');
+    if (userId == null) {
+      userId = 'ons_${DateTime.now().microsecondsSinceEpoch}';
+      await prefs.setString('zego_test_user_id', userId);
+    }
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(
+      appBar: AppBar(title: Text(widget.name)),
+      body: SafeArea(child: ZegoUIKitPrebuiltLiveAudioRoom(
+        appID: ZegoConfig.appId,
+        token: token,
+        userID: userId!,
+        userName: 'ONS User',
+        roomID: roomId,
+        config: widget.isOwner
+            ? ZegoUIKitPrebuiltLiveAudioRoomConfig.host()
+            : ZegoUIKitPrebuiltLiveAudioRoomConfig.audience(),
+      )),
+    )));
+  }
   @override
   void initState() { super.initState(); _loadMicCount(); }
   Future<void> _loadMicCount() async {
@@ -153,9 +198,15 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.all(20),
-            child: Text('نسخة واجهة أولية — لا يوجد اتصال صوتي حقيقي بعد', textAlign: TextAlign.center),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(children: [
+              Text('معرّف الغرفة: $roomId', style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 8),
+              FilledButton.icon(onPressed: _joinVoice, icon: const Icon(Icons.headset_mic), label: const Text('تجربة الصوت برمز مؤقت')),
+              const SizedBox(height: 8),
+              const Text('نسخة اختبار: الاتصال يحتاج Token صالحًا، ولا توجد مصادقة إنتاجية بعد.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+            ]),
           ),
         ],
       ),
