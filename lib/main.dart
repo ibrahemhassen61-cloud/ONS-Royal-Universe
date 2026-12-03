@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const OnsApp());
 
@@ -31,7 +32,26 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int selected = 0;
-  final rooms = const ['الصالون الملكي', 'ليالي أُنس', 'مجلس الأصدقاء', 'سهرات النجوم'];
+  final rooms = ['الصالون الملكي', 'ليالي أُنس', 'مجلس الأصدقاء', 'سهرات النجوم'];
+  final Set<String> ownedRooms = {};
+  @override
+  void initState() { super.initState(); _loadRooms(); }
+  Future<void> _loadRooms() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() { for (final name in prefs.getStringList('owned_rooms') ?? <String>[]) { ownedRooms.add(name); if (!rooms.contains(name)) rooms.add(name); } });
+  }
+  Future<void> _createRoom() async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(title: const Text('إنشاء غرفتي'), content: TextField(controller: controller, maxLength: 35, decoration: const InputDecoration(hintText: 'اسم الغرفة')), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('إنشاء'))]));
+    controller.dispose();
+    if (name == null || name.isEmpty || rooms.contains(name)) return;
+    final prefs = await SharedPreferences.getInstance();
+    ownedRooms.add(name);
+    await prefs.setStringList('owned_rooms', ownedRooms.toList());
+    if (!mounted) return;
+    setState(() => rooms.add(name));
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('👑 ONS | أُنس', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
         centerTitle: true,
       ),
+      floatingActionButton: selected == 0 ? FloatingActionButton.extended(onPressed: _createRoom, icon: const Icon(Icons.add), label: const Text('إنشاء غرفة')) : null,
       body: IndexedStack(
         index: selected,
         children: [
@@ -58,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   subtitle: const Text('غرفة تجريبية • الصوت المباشر غير مفعّل', textAlign: TextAlign.right),
                   trailing: const Icon(Icons.chevron_right, color: gold),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => RoomScreen(name: entry.value),
+                    builder: (_) => RoomScreen(name: entry.value, isOwner: ownedRooms.contains(entry.value)),
                   )),
                 ),
               )),
@@ -85,7 +106,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class RoomScreen extends StatefulWidget {
   final String name;
-  const RoomScreen({required this.name, super.key});
+  final bool isOwner;
+  const RoomScreen({required this.name, required this.isOwner, super.key});
   @override
   State<RoomScreen> createState() => _RoomScreenState();
 }
@@ -93,13 +115,27 @@ class RoomScreen extends StatefulWidget {
 class _RoomScreenState extends State<RoomScreen> {
   int micCount = 12;
   @override
+  void initState() { super.initState(); _loadMicCount(); }
+  Future<void> _loadMicCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) setState(() => micCount = prefs.getInt('mic_count_\${widget.name}') ?? 12);
+  }
+  Future<void> _changeMicCount(int count) async {
+    if (!widget.isOwner) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('mic_count_\${widget.name}', count);
+    if (mounted) setState(() => micCount = count);
+  }
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.name, style: const TextStyle(color: gold)), actions: [PopupMenuButton<int>(tooltip: 'إعدادات مالك الغرفة', icon: const Icon(Icons.settings), onSelected: (value) => setState(() => micCount = value), itemBuilder: (_) => [4, 6, 8, 12].map((n) => PopupMenuItem(value: n, child: Text('$n مايكات'))).toList())]),
+      appBar: AppBar(title: Text(widget.name, style: const TextStyle(color: gold)), actions: [if (widget.isOwner) PopupMenuButton<int>(tooltip: 'عدد المايكات', icon: const Icon(Icons.settings), onSelected: _changeMicCount, itemBuilder: (_) => [4, 6, 8, 12].map((n) => PopupMenuItem(value: n, child: Text('$n مايكات'))).toList())]),
       body: Column(
         children: [
           const SizedBox(height: 20),
           Text('$micCount مقاعد صوتية', style: const TextStyle(fontSize: 20, color: gold)),
+          const SizedBox(height: 8),
+          Text(widget.isOwner ? 'أنت مالك هذه الغرفة على هذا الجهاز' : 'غرفة عرض — إعدادات المالك غير متاحة', style: const TextStyle(fontSize: 12)),
           const SizedBox(height: 16),
           Expanded(
             child: GridView.builder(
