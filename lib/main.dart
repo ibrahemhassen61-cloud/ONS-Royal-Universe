@@ -124,27 +124,38 @@ class _RoomScreenState extends State<RoomScreen> {
     return 'ons_${hash.toRadixString(16)}';
   }
   Future<void> _joinVoice() async {
+    final prefs = await SharedPreferences.getInstance();
+    var userId = prefs.getString('zego_test_user_id');
+    if (userId == null || userId.isEmpty) {
+      userId = 'ons_${DateTime.now().microsecondsSinceEpoch}';
+      await prefs.setString('zego_test_user_id', userId);
+    }
+    if (!mounted) return;
     final tokenController = TextEditingController();
     final token = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('تجربة الصوت المباشر'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('أدخل رمز اختبار مؤقتًا من ZEGOCLOUD. لا تدخل AppSign أو ServerSecret. هذا الاختبار ليس نظام دخول نهائيًا.'),
-          TextField(controller: tokenController, decoration: const InputDecoration(labelText: 'Temporary Token'), maxLines: 2),
-        ]),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, tokenController.text.trim()), child: const Text('دخول'))],
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('انسخ User ID ده واستخدمه عند إنشاء Token تجريبي من ZEGOCLOUD. الرمز لازم يكون لنفس المستخدم.'),
+            const SizedBox(height: 10),
+            const Text('User ID', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+            SelectableText(userId!, style: const TextStyle(fontSize: 13)),
+            const SizedBox(height: 10),
+            Text('Room ID: $roomId', style: const TextStyle(fontSize: 12)),
+            const SizedBox(height: 12),
+            const Text('لا تدخل AppSign أو ServerSecret هنا.'),
+            TextField(controller: tokenController, decoration: const InputDecoration(labelText: 'Temporary Token'), maxLines: 2),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, tokenController.text.trim()), child: const Text('دخول')),
+        ],
       ),
     );
     if (token == null || token.isEmpty || !mounted) return;
-    final prefs = await SharedPreferences.getInstance();
-    var userId = prefs.getString('zego_test_user_id');
-    if (userId == null) {
-      userId = 'ons_${DateTime.now().microsecondsSinceEpoch}';
-      await prefs.setString('zego_test_user_id', userId);
-    }
-    if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(
       appBar: AppBar(title: Text(widget.name)),
       body: SafeArea(child: ZegoUIKitPrebuiltLiveAudioRoom(
