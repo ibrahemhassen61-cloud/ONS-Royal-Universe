@@ -1,6 +1,5 @@
 import 'dart:math';
 import 'ons_emoji_catalogue.dart';
-import 'dragon_subscriptions.dart';
 import 'sender_appearance_preview.dart';
 import 'ons_appearance_screen.dart';
 import 'ons_room_profile_card.dart';
@@ -103,11 +102,11 @@ class _HomeScreenState extends State<HomeScreen> {
     ]),
     Card(child: ListTile(
       leading: const Text('🐉', style: TextStyle(fontSize: 28)),
-      title: const Text('عضويات التنانين • 30 يوم', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
-      subtitle: const Text('6 رتب • مكافأة 50% عند التجديد حتى بعد الانقطاع'),
+      title: const Text('النبيل • عضويات التنانين', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+      subtitle: const Text('6 رتب • 18 ميزة • الاشتراكات والأسعار لم تُفعّل بعد'),
       trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => const DragonSubscriptionsScreen())),
+        builder: (_) => const OnsNobleScreen())),
     )),
     Card(child: ListTile(
       leading: const Text('🏅', style: TextStyle(fontSize: 28)),
