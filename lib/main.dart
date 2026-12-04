@@ -1,3 +1,4 @@
+import 'dragon_subscriptions.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'config/zego_config.dart';
 import 'package:flutter/material.dart';
@@ -92,6 +93,15 @@ class _HomeScreenState extends State<HomeScreen> {
       const SizedBox(width: 8),
       Expanded(child: _stat('🎁', 'هدايا', 'ملكية')),
     ]),
+    Card(child: ListTile(
+      leading: const Text('🐉', style: TextStyle(fontSize: 28)),
+      title: const Text('عضويات التنانين • 30 يوم', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+      subtitle: const Text('6 رتب • مكافأة 50% عند التجديد حتى بعد الانقطاع'),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const DragonSubscriptionsScreen())),
+    )),
+    const SizedBox(height: 10),
     _header('🔥 مجالس أُنس', 'اكتشف الغرف أو أنشئ مجلسك الخاص'),
     ...rooms.asMap().entries.map((entry) {
       final name = entry.value;
