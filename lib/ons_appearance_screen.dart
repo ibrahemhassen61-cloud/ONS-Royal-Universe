@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'sender_progress.dart';
+import 'ons_animated_dragon_frame.dart';
 
 /// Local appearance selection prototype. Production ownership must be verified
 /// against authenticated server-side sender, VIP and royal entitlements.
@@ -99,24 +100,16 @@ class _OnsAppearanceScreenState extends State<OnsAppearanceScreen> {
                 onSelected: (_) => setState(() => previewSublevel = i),
               ))),
             const SizedBox(height: 20),
-            SizedBox(width: 220, height: 230, child: Stack(alignment: Alignment.center, children: [
-              Container(width: 174, height: 174, decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: color, width: 5),
-                gradient: RadialGradient(colors: [color.withValues(alpha: 0.35), const Color(0xFF171020)]),
-                boxShadow: [BoxShadow(color: color.withValues(alpha: 0.38), blurRadius: 26)],
-              ), child: Icon(
-                section == 4 ? Icons.castle_outlined : section == 5 ? Icons.mic : Icons.person,
-                size: 75, color: Colors.white70)),
-              Positioned(top: 0, right: 2, child: Text('🐉', style: TextStyle(
-                fontSize: 64, shadows: [Shadow(color: color, blurRadius: 14)]))),
-              Positioned(bottom: 0, child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 7),
-                decoration: BoxDecoration(color: const Color(0xFF201428),
-                  borderRadius: BorderRadius.circular(16), border: Border.all(color: color, width: 2)),
-                child: Text(SenderProgress.roman[previewSublevel],
-                  style: TextStyle(color: color, fontSize: 23, fontWeight: FontWeight.bold)))),
-            ])),
+            OnsAnimatedDragonFrame(
+              accent: color,
+              numeral: SenderProgress.roman[previewSublevel],
+              size: 180,
+              portrait: Icon(
+                section == 4 ? Icons.castle_outlined :
+                section == 5 ? Icons.mic : Icons.person,
+                size: 75, color: Colors.white70,
+              ),
+            ),
             Text(SenderProgress.titleFor(previewLevel),
               style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
