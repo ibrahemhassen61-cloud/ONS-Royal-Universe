@@ -58,6 +58,7 @@ class _RoomProfileSheetState extends State<_RoomProfileSheet> {
           child: Column(children: [
             OnsAnimatedDragonFrame(
               accent: color,
+              tier: demoTier,
               numeral: SenderProgress.roman[demoSublevel],
               size: 120,
             ),
