@@ -540,7 +540,8 @@ class _DragonRankFrameState extends State<DragonRankFrame> with SingleTickerProv
     animation: animation,
     builder: (context, _) {
       final t = Curves.easeInOut.transform(animation.value);
-      final c = colors[widget.rank.clamp(0, 5)];
+      final rankIndex = widget.rank < 0 ? 0 : (widget.rank > 5 ? 5 : widget.rank);
+      final c = colors[rankIndex];
       return SizedBox(width: widget.size + 24, height: widget.size + 30,
         child: Stack(alignment: Alignment.center, children: [
           Container(width: widget.size + t * 12, height: widget.size + t * 12,
