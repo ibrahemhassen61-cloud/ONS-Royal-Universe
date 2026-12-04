@@ -217,7 +217,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int previewRank = 0;
   static const rankNames = ['التنين الفضي', 'التنين الأزرق', 'التنين البنفسجي', 'التنين الذهبي', 'التنين القرمزي', 'التنين الإمبراطوري'];
-  static const rankSymbols = ['🐉', '🐲', '🐉', '🐲', '🐉', '🐲'];
   static const rankColors = dragonColors;
   Widget _rankPreview() {
     final accent = rankColors[previewRank];
