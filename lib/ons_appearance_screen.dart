@@ -102,6 +102,7 @@ class _OnsAppearanceScreenState extends State<OnsAppearanceScreen> {
             const SizedBox(height: 20),
             OnsAnimatedDragonFrame(
               accent: color,
+              tier: previewTier,
               numeral: SenderProgress.roman[previewSublevel],
               size: 180,
               portrait: Icon(
