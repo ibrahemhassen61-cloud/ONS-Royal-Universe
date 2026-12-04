@@ -100,7 +100,7 @@ class _OnsAnimatedDragonFrameState extends State<OnsAnimatedDragonFrame>
                   alpha: 0.25 + 0.2 * wave), blurRadius: 9)]),
               child: Text(widget.numeral, style: TextStyle(
                 color: Colors.white, fontSize: s * 0.15,
-                fontWeight: FontWeight.w900))),
+                fontWeight: FontWeight.w900)))),
         ]),
       );
     },
