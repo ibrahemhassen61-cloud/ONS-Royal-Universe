@@ -2,6 +2,7 @@ import 'dart:math';
 import 'ons_emoji_catalogue.dart';
 import 'sender_appearance_preview.dart';
 import 'ons_appearance_screen.dart';
+import 'ons_store_screen.dart';
 import 'ons_room_profile_card.dart';
 import 'ons_royal_entrance_screen.dart';
 import 'ons_noble_screen.dart';
@@ -255,54 +256,76 @@ class _HomeScreenState extends State<HomeScreen> {
     ]);
   }
 
-  Widget _profilePage() => ListView(padding: const EdgeInsets.all(10), children: [
-    _header('👤 هويتي الملكية', 'ملف تجريبي — تسجيل الحسابات قيد التطوير'),
-    const SizedBox(height: 12),
-    const Center(child: CircleAvatar(radius: 32, backgroundColor: panel,
-      child: Icon(Icons.person, size: 34, color: gold))),
-    const SizedBox(height: 12),
-    const Center(child: Text('ضيف أُنس', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
-    const Center(child: Text('المستوى 1 • فارس مبتدئ', style: TextStyle(color: gold))),
-    const SizedBox(height: 10),
-    _rankPreview(),
-    const SizedBox(height: 12),
-    Card(child: ListTile(
-      leading: const Icon(Icons.auto_awesome, color: gold, size: 28),
-      title: const Text('✨ المظهر', textAlign: TextAlign.right,
-        style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
-      subtitle: const Text('الإطارات • الدخوليات • زينة الكتابة • البطاقة • الخلفيات • المايك',
-        textAlign: TextAlign.right),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => const OnsAppearanceScreen())),
-    )),
-    const SizedBox(height: 12),
-    Card(child: ListTile(
-      leading: const Icon(Icons.workspace_premium, color: gold),
-      title: const Text('👑 النبيل • مملكة التنانين'),
-      subtitle: const Text('6 رتب • 18 ميزة • قائمة الزوار • غير مرئي'),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => const OnsNobleScreen())),
-    )),
-    const SizedBox(height: 12),
-    Card(child: ListTile(
-      leading: const Icon(Icons.visibility_outlined, color: gold),
-      title: const Text('👁️ من زار بروفايلي'),
-      subtitle: const Text('قائمة الزوار وإعدادات الخصوصية • النبيل'),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => const OnsProfileVisitorsScreen())),
-    )),
-    const SizedBox(height: 20),
-    for (final item in [('👑', 'الرتب الملكية', 'فارس • دوق • لورد • ملك • إمبراطور • سلطان'),
-      ('💠', 'VIP', 'نظام مستقل عن الرتب'),
-      ('🪙', 'المحفظة', 'الرصيد والشحن غير مفعّلين'),
-      ('🛡️', 'الأمان', 'الإدارة والصلاحيات تحتاج خادمًا')])
-      Card(child: ListTile(
-        leading: Text(item.$1, style: const TextStyle(fontSize: 25)),
-        title: Text(item.$2, textAlign: TextAlign.right),
-        subtitle: Text(item.$3, textAlign: TextAlign.right),
-      )),
-  ]);
+  Widget _profilePage() => Padding(
+    padding: const EdgeInsets.all(10),
+    child: Column(children: [
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFF4B2872), Color(0xFF1B122B)]),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: gold.withValues(alpha: 0.4))),
+        child: const Row(children: [
+          CircleAvatar(radius: 29, backgroundColor: panel,
+            child: Icon(Icons.person, color: gold, size: 30)),
+          SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text('ضيف أُنس', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text('حساب تجريبي • المستوى 1', style: TextStyle(fontSize: 11, color: gold)),
+            Text('الإحصائيات والرصيد بعد تفعيل الحساب',
+              textAlign: TextAlign.right, style: TextStyle(fontSize: 10, color: Colors.white60)),
+          ])),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      Expanded(child: LayoutBuilder(builder: (context, constraints) {
+        final items = <(String, IconData, VoidCallback?)>[
+          ('المظهر', Icons.auto_awesome, () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const OnsAppearanceScreen()))),
+          ('المتجر', Icons.storefront, () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const OnsStoreScreen()))),
+          ('الهدايا', Icons.card_giftcard, () => setState(() => selected = 1)),
+          ('VIP', Icons.diamond_outlined, null),
+          ('النبيل', Icons.workspace_premium, () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const OnsNobleScreen()))),
+          ('مستوى الشرف', Icons.military_tech, () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const SenderAppearancePreview()))),
+          ('الزوار', Icons.visibility_outlined, () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const OnsProfileVisitorsScreen()))),
+          ('الألعاب', Icons.sports_esports, () => setState(() => selected = 2)),
+          ('المحفظة', Icons.account_balance_wallet_outlined, null),
+          ('العائلة', Icons.groups_outlined, null),
+          ('الأمان', Icons.shield_outlined, null),
+          ('الإعدادات', Icons.settings_outlined, null),
+        ];
+        return GridView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: items.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4,
+            mainAxisSpacing: 6, crossAxisSpacing: 6,
+            mainAxisExtent: (constraints.maxHeight - 12) / 3),
+          itemBuilder: (_, i) => InkWell(
+            onTap: items[i].$3 ?? () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('${items[i].$1} قيد التطوير'))),
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              decoration: BoxDecoration(
+                color: panel, borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: gold.withValues(alpha: 0.22))),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(items[i].$2, color: gold, size: 25),
+                const SizedBox(height: 5),
+                Text(items[i].$1, maxLines: 1, textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 11)),
+              ]),
+            ),
+          ),
+        );
+      })),
+    ]),
+  );
 
   @override
   Widget build(BuildContext context) {
