@@ -4,6 +4,7 @@ import 'dragon_subscriptions.dart';
 import 'sender_appearance_preview.dart';
 import 'ons_appearance_screen.dart';
 import 'ons_room_profile_card.dart';
+import 'ons_royal_entrance_screen.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'config/zego_config.dart';
 import 'package:flutter/material.dart';
@@ -386,29 +387,8 @@ class _RoomScreenState extends State<RoomScreen> {
   }
   int roomRankPreview = 0;
   void _showDragonEntrance() {
-    showDialog<void>(context: context, builder: (ctx) => Dialog(
-      backgroundColor: dark,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: Padding(padding: const EdgeInsets.all(20), child: Column(
-        mainAxisSize: MainAxisSize.min, children: [
-          const Text('🐉 دخولية ملكية', style: TextStyle(color: gold, fontSize: 20, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 16),
-          DragonRankFrame(rank: roomRankPreview, size: 154),
-          const SizedBox(height: 10),
-          Text(_HomeScreenState.rankNames[roomRankPreview], style: const TextStyle(color: gold)),
-          const SizedBox(height: 10),
-          const Text('معاينة متحركة محلية — الدخوليات الحقيقية تحتاج ربطًا بأحداث دخول الأعضاء',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.white60)),
-          const SizedBox(height: 12),
-          Wrap(spacing: 5, runSpacing: 5, alignment: WrapAlignment.center,
-            children: List.generate(6, (i) => ChoiceChip(
-              selected: roomRankPreview == i, label: Text('${i + 1}'),
-              onSelected: (_) { setState(() => roomRankPreview = i); Navigator.pop(ctx); _showDragonEntrance(); },
-            ))),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق')),
-        ],
-      )),
-    ));
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => const OnsRoyalEntranceScreen()));
   }
 
   void _showEmojiPanel() {
