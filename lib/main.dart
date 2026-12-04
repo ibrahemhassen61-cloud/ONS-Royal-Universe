@@ -3,6 +3,7 @@ import 'ons_emoji_catalogue.dart';
 import 'sender_appearance_preview.dart';
 import 'ons_appearance_screen.dart';
 import 'ons_store_screen.dart';
+import 'ons_detailed_profile_screen.dart';
 import 'ons_room_profile_card.dart';
 import 'ons_royal_entrance_screen.dart';
 import 'ons_noble_screen.dart';
@@ -281,6 +282,8 @@ class _HomeScreenState extends State<HomeScreen> {
       const SizedBox(height: 10),
       Expanded(child: LayoutBuilder(builder: (context, constraints) {
         final items = <(String, IconData, VoidCallback?)>[
+          ('الملف الشخصي', Icons.person_outline, () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const OnsDetailedProfileScreen()))),
           ('المظهر', Icons.auto_awesome, () => Navigator.push(context,
             MaterialPageRoute<void>(builder: (_) => const OnsAppearanceScreen()))),
           ('المتجر', Icons.storefront, () => Navigator.push(context,
@@ -296,7 +299,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ('الألعاب', Icons.sports_esports, () => setState(() => selected = 2)),
           ('المحفظة', Icons.account_balance_wallet_outlined, null),
           ('العائلة', Icons.groups_outlined, null),
-          ('الأمان', Icons.shield_outlined, null),
           ('الإعدادات', Icons.settings_outlined, null),
         ];
         return GridView.builder(
