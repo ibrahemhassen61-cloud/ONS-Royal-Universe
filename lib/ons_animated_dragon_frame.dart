@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'ons_dragon_emblem.dart';
 
 /// Lightweight animated royal dragon frame. Placeholder art: replace emoji
 /// dragon with licensed/original sprite assets before production release.
@@ -62,8 +63,7 @@ class _OnsAnimatedDragonFrameState extends State<OnsAnimatedDragonFrame>
               Icon(Icons.person, size: s * 0.48, color: Colors.white60))),
           Positioned(top: -5, left: 0,
             child: Transform.rotate(angle: -0.12 + wave * 0.1,
-              child: Text('🐉', style: TextStyle(fontSize: s * 0.36,
-                shadows: [Shadow(color: widget.accent, blurRadius: 12)])))),
+              child: OnsDragonEmblem(color: widget.accent, size: s * 0.46))),
           Positioned(top: -12, right: 18,
             child: Icon(Icons.auto_awesome, color: widget.accent,
               size: 16 + wave * 9)),
