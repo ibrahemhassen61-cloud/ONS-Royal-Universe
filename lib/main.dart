@@ -6,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() => runApp(const OnsApp());
 
 const gold = Color(0xFFD5B36A);
-const dark = Color(0xFF101019);
+const dark = Color(0xFF0B0914);
+const panel = Color(0xFF21182F);
+const violet = Color(0xFF6C3DA5);
 
 class OnsApp extends StatelessWidget {
   const OnsApp({super.key});
@@ -20,6 +22,9 @@ class OnsApp extends StatelessWidget {
         scaffoldBackgroundColor: dark,
         colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark),
         useMaterial3: true,
+        appBarTheme: const AppBarTheme(backgroundColor: dark, centerTitle: true),
+        cardTheme: CardThemeData(color: panel, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+        navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xFF171020), indicatorColor: violet.withValues(alpha: 0.38)),
       ),
       home: const HomeScreen(),
     );
@@ -54,52 +59,161 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     setState(() => rooms.add(name));
   }
+  Widget _header(String title, String subtitle) => Padding(
+    padding: const EdgeInsets.only(bottom: 14, top: 8),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      Text(title, textAlign: TextAlign.right, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: gold)),
+      const SizedBox(height: 5),
+      Text(subtitle, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white60)),
+    ]),
+  );
+
+  Widget _roomsPage() => ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 90), children: [
+    Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF503079), Color(0xFF24142E), Color(0xFF131020)]),
+        border: Border.all(color: gold.withValues(alpha: 0.45)),
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: const Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text('✦ ONS ROYAL UNIVERSE ✦', style: TextStyle(color: gold, fontSize: 12, letterSpacing: 2)),
+        SizedBox(height: 12),
+        Text('أهلاً بيك في عالم أُنس 👑', textAlign: TextAlign.right, style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
+        SizedBox(height: 8),
+        Text('مجالس راقية، أصحاب جدد، وليالي مميزة', textAlign: TextAlign.right, style: TextStyle(color: Colors.white70)),
+      ]),
+    ),
+    const SizedBox(height: 18),
+    Row(children: [
+      Expanded(child: _stat('👑', '٦ رتب', 'ملكية')),
+      const SizedBox(width: 8),
+      Expanded(child: _stat('🎙️', '١٢ مايك', 'حد أقصى')),
+      const SizedBox(width: 8),
+      Expanded(child: _stat('🎁', 'هدايا', 'ملكية')),
+    ]),
+    _header('🔥 مجالس أُنس', 'اكتشف الغرف أو أنشئ مجلسك الخاص'),
+    ...rooms.asMap().entries.map((entry) {
+      final name = entry.value;
+      final owner = ownedRooms.contains(name);
+      final symbols = ['👑', '🌙', '✨', '💜', '🎤'];
+      return Card(
+        margin: const EdgeInsets.only(bottom: 11),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => RoomScreen(name: name, isOwner: owner),
+          )),
+          child: Padding(padding: const EdgeInsets.all(15), child: Row(children: [
+            const Icon(Icons.arrow_back_ios_new, color: gold, size: 17),
+            const Spacer(),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 5),
+              Text(owner ? 'مجلسك الخاص • إدارة المقاعد' : 'مجلس استعراضي • اختبار الصوت متاح',
+                style: const TextStyle(fontSize: 11, color: Colors.white60)),
+            ]),
+            const SizedBox(width: 14),
+            Container(width: 56, height: 56, alignment: Alignment.center,
+              decoration: BoxDecoration(color: violet.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(17)),
+              child: Text(symbols[entry.key % symbols.length], style: const TextStyle(fontSize: 27))),
+          ])),
+        ),
+      );
+    }),
+    const Text('الغرف المعروضة محليًا للتجربة؛ ترتيب الترند الفعلي يحتاج خادمًا لحساب الحضور.',
+      textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white54)),
+  ]);
+
+  Widget _stat(String icon, String number, String label) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 4),
+    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16)),
+    child: Column(children: [
+      Text(icon, style: const TextStyle(fontSize: 22)),
+      const SizedBox(height: 4),
+      Text(number, style: const TextStyle(fontWeight: FontWeight.bold, color: gold)),
+      Text(label, style: const TextStyle(fontSize: 10, color: Colors.white60)),
+    ]),
+  );
+
+  Widget _giftsPage() {
+    const gifts = [('🌹', 'وردة', '10'), ('💎', 'ألماسة', '100'), ('👑', 'تاج الملك', '500'),
+      ('🦁', 'الأسد الذهبي', '1000'), ('🚀', 'انطلاقة', '2500'), ('🏰', 'القصر', '5000')];
+    return ListView(padding: const EdgeInsets.all(18), children: [
+      _header('🎁 خزينة الهدايا', 'تصاميم مبدئية للهدايا الملكية'),
+      GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+        itemCount: gifts.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 1.12, crossAxisSpacing: 10, mainAxisSpacing: 10),
+        itemBuilder: (_, i) => Card(child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('إرسال الهدايا يحتاج رصيدًا حقيقيًا وخادمًا آمنًا — المعروض تصميم فقط'))),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(gifts[i].$1, style: const TextStyle(fontSize: 43)),
+            const SizedBox(height: 8),
+            Text(gifts[i].$2, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text('🪙 ${gifts[i].$3}', style: const TextStyle(color: gold)),
+          ]),
+        )),
+      ),
+      const SizedBox(height: 14),
+      const Text('المؤثرات المتحركة والأصوات والشحن والإرسال الفعلي لم تُربط بعد.',
+        textAlign: TextAlign.center, style: TextStyle(color: Colors.white60, fontSize: 12)),
+    ]);
+  }
+
+  Widget _gamesPage() => ListView(padding: const EdgeInsets.all(18), children: [
+    _header('🎮 صالة الألعاب', 'ألعاب اجتماعية قادمة لمجالس أُنس'),
+    for (final game in [('🎲', 'النرد الملكي'), ('🧩', 'تحدي الذكاء'), ('🏆', 'مسابقة الأصدقاء')])
+      Card(child: ListTile(
+        leading: Text(game.$1, style: const TextStyle(fontSize: 31)),
+        title: Text(game.$2, textAlign: TextAlign.right),
+        subtitle: const Text('قريبًا • لم يتم تطوير اللعبة بعد', textAlign: TextAlign.right),
+        trailing: const Icon(Icons.lock_outline, color: gold),
+      )),
+  ]);
+
+  Widget _profilePage() => ListView(padding: const EdgeInsets.all(18), children: [
+    _header('👤 هويتي الملكية', 'ملف تجريبي — تسجيل الحسابات قيد التطوير'),
+    const SizedBox(height: 12),
+    const Center(child: CircleAvatar(radius: 49, backgroundColor: panel,
+      child: Icon(Icons.person, size: 56, color: gold))),
+    const SizedBox(height: 12),
+    const Center(child: Text('ضيف أُنس', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+    const Center(child: Text('المستوى 1 • فارس مبتدئ', style: TextStyle(color: gold))),
+    const SizedBox(height: 25),
+    for (final item in [('👑', 'الرتب الملكية', 'فارس • دوق • لورد • ملك • إمبراطور • سلطان'),
+      ('💠', 'VIP', 'نظام مستقل عن الرتب'),
+      ('🪙', 'المحفظة', 'الرصيد والشحن غير مفعّلين'),
+      ('🛡️', 'الأمان', 'الإدارة والصلاحيات تحتاج خادمًا')])
+      Card(child: ListTile(
+        leading: Text(item.$1, style: const TextStyle(fontSize: 25)),
+        title: Text(item.$2, textAlign: TextAlign.right),
+        subtitle: Text(item.$3, textAlign: TextAlign.right),
+      )),
+  ]);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: dark,
-        title: const Text('👑 ONS | أُنس', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
-        centerTitle: true,
+        title: const Text('👑 أُنس | ONS', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+        actions: [IconButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('الإشعارات قيد التطوير'))),
+          icon: const Icon(Icons.notifications_none, color: gold))],
       ),
-      floatingActionButton: selected == 0 ? FloatingActionButton.extended(onPressed: _createRoom, icon: const Icon(Icons.add), label: const Text('إنشاء غرفة')) : null,
-      body: IndexedStack(
-        index: selected,
-        children: [
-          ListView(
-            padding: const EdgeInsets.all(18),
-            children: [
-              const Text('عالمك الملكي يبدأ هنا', textAlign: TextAlign.right, style: TextStyle(fontSize: 24, color: gold, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              const Text('غرف المجتمع', textAlign: TextAlign.right, style: TextStyle(fontSize: 18)),
-              const SizedBox(height: 12),
-              ...rooms.asMap().entries.map((entry) => Card(
-                color: const Color(0xFF211D2B),
-                child: ListTile(
-                  leading: const CircleAvatar(backgroundColor: gold, child: Icon(Icons.mic, color: dark)),
-                  title: Text(entry.value, textAlign: TextAlign.right),
-                  subtitle: const Text('غرفة تجريبية • الصوت المباشر غير مفعّل', textAlign: TextAlign.right),
-                  trailing: const Icon(Icons.chevron_right, color: gold),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => RoomScreen(name: entry.value, isOwner: ownedRooms.contains(entry.value)),
-                  )),
-                ),
-              )),
-            ],
-          ),
-          const Center(child: Text('🎁 الهدايا — قريبًا', style: TextStyle(fontSize: 22, color: gold))),
-          const Center(child: Text('🎮 الألعاب — قريبًا', style: TextStyle(fontSize: 22, color: gold))),
-          const Center(child: Text('👤 الملف الشخصي — قريبًا', style: TextStyle(fontSize: 22, color: gold))),
-        ],
-      ),
+      floatingActionButton: selected == 0 ? FloatingActionButton.extended(
+        backgroundColor: gold, foregroundColor: dark,
+        onPressed: _createRoom, icon: const Icon(Icons.add), label: const Text('إنشاء مجلس')) : null,
+      body: IndexedStack(index: selected, children: [_roomsPage(), _giftsPage(), _gamesPage(), _profilePage()]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected,
         onDestinationSelected: (value) => setState(() => selected = value),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'الرئيسية'),
-          NavigationDestination(icon: Icon(Icons.card_giftcard), label: 'الهدايا'),
-          NavigationDestination(icon: Icon(Icons.sports_esports), label: 'الألعاب'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'حسابي'),
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'المجالس'),
+          NavigationDestination(icon: Icon(Icons.card_giftcard_outlined), selectedIcon: Icon(Icons.card_giftcard), label: 'الهدايا'),
+          NavigationDestination(icon: Icon(Icons.sports_esports_outlined), selectedIcon: Icon(Icons.sports_esports), label: 'الألعاب'),
+          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'حسابي'),
         ],
       ),
     );
