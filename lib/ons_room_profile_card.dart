@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'sender_progress.dart';
+import 'ons_animated_dragon_frame.dart';
 
 /// UI-only room profile card. Replace demo identity with authenticated,
 /// server-verified public profile data and honor privacy settings.
@@ -55,22 +56,11 @@ class _RoomProfileSheetState extends State<_RoomProfileSheet> {
             boxShadow: [BoxShadow(color: color.withValues(alpha: 0.17), blurRadius: 18)],
           ),
           child: Column(children: [
-            Stack(alignment: Alignment.center, children: [
-              Container(width: 118, height: 118,
-                decoration: BoxDecoration(shape: BoxShape.circle,
-                  border: Border.all(color: color, width: 4),
-                  boxShadow: [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 16)]),
-                child: const Icon(Icons.person, size: 68, color: Colors.white60)),
-              const Positioned(top: 0, right: 0,
-                child: Text('🐉', style: TextStyle(fontSize: 40))),
-              Positioned(bottom: 0, child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                decoration: BoxDecoration(color: const Color(0xFF1C1228),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: color)),
-                child: Text(SenderProgress.roman[demoSublevel],
-                  style: TextStyle(color: color, fontWeight: FontWeight.bold)))),
-            ]),
+            OnsAnimatedDragonFrame(
+              accent: color,
+              numeral: SenderProgress.roman[demoSublevel],
+              size: 120,
+            ),
             const SizedBox(height: 12),
             const Text('ضيف أُنس', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
