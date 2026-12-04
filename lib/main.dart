@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'ons_emoji_catalogue.dart';
 import 'dragon_subscriptions.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
@@ -389,6 +390,95 @@ class _RoomScreenState extends State<RoomScreen> {
     ));
   }
 
+  void _showEmojiPanel() {
+    final rng = Random.secure();
+    final visiblePacks = onsEmojiPacks.where((p) => p.access != OnsEmojiAccess.vip).toList();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: panel,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetContext) => DefaultTabController(
+        length: visiblePacks.length,
+        child: SizedBox(
+          height: MediaQuery.sizeOf(sheetContext).height * 0.70,
+          child: Column(children: [
+            const SizedBox(height: 14),
+            const Text('🐉 إيموجيات أُنس', style: TextStyle(color: gold, fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('كل الباكيجات ظاهرة للمعاينة • VIP خاص بالمشتركين',
+              style: TextStyle(fontSize: 11, color: Colors.white70)),
+            TabBar(isScrollable: true, tabAlignment: TabAlignment.start,
+              tabs: visiblePacks.map((p) => Tab(text: p.name)).toList()),
+            Expanded(child: TabBarView(children: visiblePacks.map((pack) {
+              final isFree = pack.access == OnsEmojiAccess.free;
+              final hint = switch (pack.access) {
+                OnsEmojiAccess.free => 'مجاني',
+                OnsEmojiAccess.paid => 'باكيج بالماس • الشراء قريبًا',
+                OnsEmojiAccess.couples => 'يتفتح مجانًا عند كابلز Level 12',
+                OnsEmojiAccess.friends => 'يتفتح مجانًا عند الصديق الصدوق Level 12',
+                OnsEmojiAccess.seasonal => 'باكيج موسمي',
+                OnsEmojiAccess.vip => '',
+              };
+              final actions = <String>[...pack.actions,
+                if (isFree && pack.name == 'تحيات أونس') ...['🎲 النرد', '🎡 الروليت']];
+              return Column(children: [
+                Padding(padding: const EdgeInsets.all(12),
+                  child: Text(hint, style: const TextStyle(color: gold))),
+                Expanded(child: GridView.builder(
+                  padding: const EdgeInsets.all(12),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3, childAspectRatio: 1.05,
+                    crossAxisSpacing: 8, mainAxisSpacing: 8),
+                  itemCount: actions.length,
+                  itemBuilder: (ctx, index) {
+                    final action = actions[index];
+                    return Card(child: InkWell(
+                      onTap: () {
+                        if (!isFree) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text('$hint — لا يوجد شراء أو فتح فعلي حاليًا')));
+                          return;
+                        }
+                        if (action == '🎲 النرد') {
+                          final roll = rng.nextInt(6) + 1;
+                          showDialog<void>(context: context, builder: (d) => AlertDialog(
+                            title: const Text('🎲 نتيجة النرد'),
+                            content: Text('$roll', textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 64, color: gold)),
+                            actions: [TextButton(onPressed: () => Navigator.pop(d),
+                              child: const Text('تمام'))]));
+                        } else if (action == '🎡 الروليت') {
+                          final number = rng.nextInt(10) + 1;
+                          showDialog<void>(context: context, builder: (d) => AlertDialog(
+                            title: const Text('🎡 روليت اجتماعي'),
+                            content: Text('الرقم العشوائي: $number',
+                              textAlign: TextAlign.center, style: const TextStyle(fontSize: 24)),
+                            actions: [TextButton(onPressed: () => Navigator.pop(d),
+                              child: const Text('تمام'))]));
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text('معاينة: $action • إرسال الإيموجي المتحرك قيد التطوير')));
+                        }
+                      },
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(action.split(' ').first, style: const TextStyle(fontSize: 29)),
+                        const SizedBox(height: 5),
+                        Text(action, textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 11)),
+                        if (!isFree) const Icon(Icons.lock_outline, size: 14, color: gold),
+                      ]),
+                    ));
+                  },
+                )),
+              ]);
+            }).toList())),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _micSeat(int index) => Column(mainAxisSize: MainAxisSize.min, children: [
     Container(
       width: 58, height: 58,
@@ -459,6 +549,7 @@ class _RoomScreenState extends State<RoomScreen> {
             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
               _roomAction(Icons.music_note, 'موسيقى'),
               _roomAction(Icons.card_giftcard, 'هدايا'),
+              InkWell(onTap: _showEmojiPanel, child: const Column(children: [Icon(Icons.emoji_emotions_outlined, color: gold), SizedBox(height: 5), Text('إيموجي', style: TextStyle(fontSize: 11))])),
               _roomAction(Icons.chat_bubble_outline, 'دردشة'),
               _roomAction(Icons.shield_outlined, 'إدارة'),
             ]),
