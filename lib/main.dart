@@ -201,26 +201,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _rankPreview() {
     final accent = rankColors[previewRank];
     return Column(children: [
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [accent.withValues(alpha: 0.28), panel]),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: accent, width: 1.5),
-        ),
-        child: Column(children: [
-          Text(rankSymbols[previewRank], style: const TextStyle(fontSize: 47)),
-          const SizedBox(height: 9),
-          Text('رتبة ${rankNames[previewRank]}', style: TextStyle(color: accent, fontSize: 22, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 5),
-          const Text('معاينة للشارة والإطار — ليست رتبتك الفعلية', style: TextStyle(color: Colors.white60, fontSize: 11)),
-        ]),
-      ),
-      const SizedBox(height: 13),
+      DragonRankFrame(rank: previewRank, size: 128),
+      const SizedBox(height: 10),
+      Text(rankNames[previewRank], style: TextStyle(color: accent, fontSize: 22, fontWeight: FontWeight.bold)),
+      const Text('إطار متحرك تجريبي — ليس رتبة الحساب الفعلية',
+        style: TextStyle(color: Colors.white60, fontSize: 11)),
+      const SizedBox(height: 12),
       Wrap(alignment: WrapAlignment.center, spacing: 7, runSpacing: 7,
         children: List.generate(rankNames.length, (i) => ChoiceChip(
           selected: previewRank == i,
-          label: Text('${rankSymbols[i]} ${rankNames[i]}'),
+          label: Text(rankNames[i]),
           onSelected: (_) => setState(() => previewRank = i),
         )),
       ),
@@ -352,6 +342,33 @@ class _RoomScreenState extends State<RoomScreen> {
     await prefs.setInt('mic_count_\${widget.name}', count);
     if (mounted) setState(() => micCount = count);
   }
+  int roomRankPreview = 0;
+  void _showDragonEntrance() {
+    showDialog<void>(context: context, builder: (ctx) => Dialog(
+      backgroundColor: dark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(padding: const EdgeInsets.all(20), child: Column(
+        mainAxisSize: MainAxisSize.min, children: [
+          const Text('🐉 دخولية ملكية', style: TextStyle(color: gold, fontSize: 20, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 16),
+          DragonRankFrame(rank: roomRankPreview, size: 154),
+          const SizedBox(height: 10),
+          Text(_HomeScreenState.rankNames[roomRankPreview], style: const TextStyle(color: gold)),
+          const SizedBox(height: 10),
+          const Text('معاينة متحركة محلية — الدخوليات الحقيقية تحتاج ربطًا بأحداث دخول الأعضاء',
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.white60)),
+          const SizedBox(height: 12),
+          Wrap(spacing: 5, runSpacing: 5, alignment: WrapAlignment.center,
+            children: List.generate(6, (i) => ChoiceChip(
+              selected: roomRankPreview == i, label: Text('${i + 1}'),
+              onSelected: (_) { setState(() => roomRankPreview = i); Navigator.pop(ctx); _showDragonEntrance(); },
+            ))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق')),
+        ],
+      )),
+    ));
+  }
+
   Widget _micSeat(int index) => Column(mainAxisSize: MainAxisSize.min, children: [
     Container(
       width: 58, height: 58,
@@ -425,6 +442,9 @@ class _RoomScreenState extends State<RoomScreen> {
               _roomAction(Icons.chat_bubble_outline, 'دردشة'),
               _roomAction(Icons.shield_outlined, 'إدارة'),
             ]),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(onPressed: _showDragonEntrance,
+              icon: const Icon(Icons.auto_awesome), label: const Text('معاينة دخوليات وإطارات التنانين')),
             const SizedBox(height: 12),
             SizedBox(width: double.infinity, child: FilledButton.icon(
               onPressed: _joinVoice,
@@ -492,5 +512,48 @@ class _DragonGiftPreviewState extends State<DragonGiftPreview> with SingleTicker
           textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white60)),
       ]);
     }),
+  );
+}
+
+class DragonRankFrame extends StatefulWidget {
+  final int rank;
+  final double size;
+  const DragonRankFrame({required this.rank, this.size = 120, super.key});
+  @override
+  State<DragonRankFrame> createState() => _DragonRankFrameState();
+}
+class _DragonRankFrameState extends State<DragonRankFrame> with SingleTickerProviderStateMixin {
+  late final AnimationController animation;
+  static const colors = [
+    Color(0xFFB0BEC5), Color(0xFF42A5F5), Color(0xFFAB47BC),
+    Color(0xFFFFCA28), Color(0xFFEF5350), Color(0xFFFFD54F),
+  ];
+  @override
+  void initState() {
+    super.initState();
+    animation = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200))..repeat(reverse: true);
+  }
+  @override
+  void dispose() { animation.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: animation,
+    builder: (context, _) {
+      final t = Curves.easeInOut.transform(animation.value);
+      final c = colors[widget.rank.clamp(0, 5)];
+      return SizedBox(width: widget.size + 24, height: widget.size + 30,
+        child: Stack(alignment: Alignment.center, children: [
+          Container(width: widget.size + t * 12, height: widget.size + t * 12,
+            decoration: BoxDecoration(shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [c.withValues(alpha: 0.36), dark]),
+              border: Border.all(color: c.withValues(alpha: 0.5 + t * 0.5), width: 2.5),
+              boxShadow: [BoxShadow(color: c.withValues(alpha: 0.15 + t * 0.35), blurRadius: 14 + t * 24)])),
+          Transform.translate(offset: Offset(0, -5 * t),
+            child: Text('🐉', style: TextStyle(fontSize: widget.size * 0.48))),
+          Positioned(top: 0, child: Text('✦', style: TextStyle(color: c, fontSize: 21 + t * 9))),
+          Positioned(bottom: 0, child: Text('⚜️  ✦  ⚜️', style: TextStyle(color: c, fontSize: 15 + t * 3))),
+        ]),
+      );
+    },
   );
 }
