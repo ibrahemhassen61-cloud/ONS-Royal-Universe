@@ -2,15 +2,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'ons_dragon_emblem.dart';
 
-/// Lightweight animated royal dragon frame. Placeholder art: replace emoji
-/// dragon with licensed/original sprite assets before production release.
+/// Animated vector-based royal frame. All decoration is original Flutter UI.
 class OnsAnimatedDragonFrame extends StatefulWidget {
   final Color accent;
+  final int tier;
   final String numeral;
   final double size;
   final Widget? portrait;
   const OnsAnimatedDragonFrame({
     super.key, required this.accent, required this.numeral,
+    this.tier = 0,
     this.size = 180, this.portrait,
   });
 
@@ -39,9 +40,22 @@ class _OnsAnimatedDragonFrameState extends State<OnsAnimatedDragonFrame>
     builder: (context, child) {
       final wave = (math.sin(pulse.value * math.pi * 2) + 1) / 2;
       final s = widget.size;
+      final tier = widget.tier.clamp(0, 6);
+      final wings = tier >= 2;
+      final crown = tier >= 4;
       return SizedBox(
         width: s + 34, height: s + 45,
         child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+          if (wings) ...[
+            Positioned(left: -3, top: s * 0.25,
+              child: Transform.rotate(angle: -0.4 - wave * 0.12,
+                child: Icon(Icons.auto_awesome, size: s * 0.35,
+                  color: widget.accent.withValues(alpha: 0.6 + wave * 0.3)))),
+            Positioned(right: -3, top: s * 0.25,
+              child: Transform.rotate(angle: 0.4 + wave * 0.12,
+                child: Icon(Icons.auto_awesome, size: s * 0.35,
+                  color: widget.accent.withValues(alpha: 0.6 + wave * 0.3)))),
+          ],
           Transform.rotate(
             angle: pulse.value * math.pi * 2,
             child: Container(width: s + 7, height: s + 7,
@@ -61,6 +75,12 @@ class _OnsAnimatedDragonFrameState extends State<OnsAnimatedDragonFrame>
                 alpha: 0.2 + 0.25 * wave), blurRadius: 15 + 16 * wave)]),
             child: ClipOval(child: widget.portrait ??
               Icon(Icons.person, size: s * 0.48, color: Colors.white60))),
+          if (crown) Positioned(top: -14,
+            child: Icon(Icons.workspace_premium, size: s * 0.27,
+              color: const Color(0xFFFFDA7B))),
+          if (tier >= 6) Positioned(top: s * 0.28, right: 2,
+            child: Icon(Icons.bolt, color: const Color(0xFFFFE2A0),
+              size: s * (0.19 + wave * 0.06))),
           Positioned(top: -5, left: 0,
             child: Transform.rotate(angle: -0.12 + wave * 0.1,
               child: OnsDragonEmblem(color: widget.accent, size: s * 0.46))),
