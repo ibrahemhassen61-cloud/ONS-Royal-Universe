@@ -233,30 +233,6 @@ class _HomeScreenState extends State<HomeScreen> {
       )),
   ]);
 
-  int previewRank = 0;
-  static const rankNames = ['التنين الفضي', 'التنين الأزرق', 'التنين البنفسجي', 'التنين الذهبي', 'التنين القرمزي', 'التنين الإمبراطوري'];
-  static const rankColors = dragonColors;
-  Widget _rankPreview() {
-    final accent = rankColors[previewRank];
-    return Column(children: [
-      DragonRankFrame(rank: previewRank, size: 88),
-      const SizedBox(height: 10),
-      Text(rankNames[previewRank], style: TextStyle(color: accent, fontSize: 17, fontWeight: FontWeight.bold)),
-      const Text('إطار متحرك تجريبي — ليس رتبة الحساب الفعلية',
-        style: TextStyle(color: Colors.white60, fontSize: 11)),
-      const SizedBox(height: 5),
-      Wrap(alignment: WrapAlignment.center, spacing: 4, runSpacing: 2,
-        children: List.generate(rankNames.length, (i) => ChoiceChip(
-          selected: previewRank == i,
-          label: Text(rankNames[i], style: const TextStyle(fontSize: 11)),
-          visualDensity: VisualDensity.compact,
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          onSelected: (_) => setState(() => previewRank = i),
-        )),
-      ),
-    ]);
-  }
-
   Widget _profilePage() => Padding(
     padding: const EdgeInsets.all(10),
     child: Column(children: [
