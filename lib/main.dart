@@ -136,31 +136,52 @@ class _HomeScreenState extends State<HomeScreen> {
     ]),
   );
 
-  Widget _giftsPage() {
-    const gifts = [('🌹', 'وردة', '10'), ('💎', 'ألماسة', '100'), ('👑', 'تاج الملك', '500'),
-      ('🦁', 'الأسد الذهبي', '1000'), ('🚀', 'انطلاقة', '2500'), ('🏰', 'القصر', '5000')];
-    return ListView(padding: const EdgeInsets.all(18), children: [
-      _header('🎁 خزينة الهدايا', 'تصاميم مبدئية للهدايا الملكية'),
-      GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-        itemCount: gifts.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 1.12, crossAxisSpacing: 10, mainAxisSpacing: 10),
-        itemBuilder: (_, i) => Card(child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('إرسال الهدايا يحتاج رصيدًا حقيقيًا وخادمًا آمنًا — المعروض تصميم فقط'))),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(gifts[i].$1, style: const TextStyle(fontSize: 43)),
-            const SizedBox(height: 8),
-            Text(gifts[i].$2, style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text('🪙 ${gifts[i].$3}', style: const TextStyle(color: gold)),
-          ]),
+  static const dragonRanks = ['الفضي', 'الأزرق', 'البنفسجي', 'الذهبي', 'القرمزي', 'الإمبراطوري'];
+  static const dragonColors = [Color(0xFFB0BEC5), Color(0xFF42A5F5), Color(0xFFAB47BC), Color(0xFFFFCA28), Color(0xFFEF5350), Color(0xFFFFD54F)];
+  static const dragonGifts = ['بيضة التنين', 'جناح التنين', 'لهيب الأسطورة', 'التاج المسحور', 'القصر الطائر', 'المطبخ السحري', 'عرش التنانين', 'كنز الإمبراطور', 'بوابة الخلود', 'زئير التنين'];
+  static const dragonGiftIcons = ['🥚', '🐉', '🔥', '👑', '🏰', '🪄', '🪑', '💎', '🌀', '🐲'];
+  int selectedDragonRank = 0;
+  Widget _giftsPage() => ListView(padding: const EdgeInsets.all(18), children: [
+    _header('🐉 خزينة التنانين', '60 هدية ملكية • عشر هدايا لكل رتبة'),
+    const Text('معاينة تفاعلية للتصميم والحركة؛ لا يوجد خصم رصيد أو إرسال حقيقي حاليًا.',
+      textAlign: TextAlign.right, style: TextStyle(color: Colors.white60, fontSize: 12)),
+    const SizedBox(height: 14),
+    Wrap(spacing: 7, runSpacing: 7, alignment: WrapAlignment.end,
+      children: List.generate(dragonRanks.length, (i) => ChoiceChip(
+        selected: selectedDragonRank == i,
+        label: Text('تنين ${dragonRanks[i]}'),
+        onSelected: (_) => setState(() => selectedDragonRank = i),
+      ))),
+    const SizedBox(height: 14),
+    Container(padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: dragonColors[selectedDragonRank].withValues(alpha: 0.12),
+        border: Border.all(color: dragonColors[selectedDragonRank]),
+        borderRadius: BorderRadius.circular(18)),
+      child: Text('🐉 التنين ${dragonRanks[selectedDragonRank]} • 10 هدايا حصرية',
+        textAlign: TextAlign.center, style: TextStyle(color: dragonColors[selectedDragonRank], fontWeight: FontWeight.bold))),
+    const SizedBox(height: 14),
+    GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+      itemCount: dragonGifts.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2, childAspectRatio: 1.05, crossAxisSpacing: 10, mainAxisSpacing: 10),
+      itemBuilder: (_, i) => Card(child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+          title: Text(dragonGifts[i], textAlign: TextAlign.center),
+          content: DragonGiftPreview(icon: dragonGiftIcons[i], color: dragonColors[selectedDragonRank]),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))],
         )),
-      ),
-      const SizedBox(height: 14),
-      const Text('المؤثرات المتحركة والأصوات والشحن والإرسال الفعلي لم تُربط بعد.',
-        textAlign: TextAlign.center, style: TextStyle(color: Colors.white60, fontSize: 12)),
-    ]);
-  }
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(dragonGiftIcons[i], style: const TextStyle(fontSize: 40)),
+          const SizedBox(height: 9),
+          Text(dragonGifts[i], textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+          const SizedBox(height: 6),
+          Text('شاهد التأثير ✦', style: TextStyle(color: dragonColors[selectedDragonRank], fontSize: 11)),
+        ]),
+      )),
+    ),
+  ]);
 
   Widget _gamesPage() => ListView(padding: const EdgeInsets.all(18), children: [
     _header('🎮 صالة الألعاب', 'ألعاب اجتماعية قادمة لمجالس أُنس'),
@@ -174,12 +195,9 @@ class _HomeScreenState extends State<HomeScreen> {
   ]);
 
   int previewRank = 0;
-  static const rankNames = ['فارس', 'دوق', 'لورد', 'ملك', 'إمبراطور', 'سلطان'];
-  static const rankSymbols = ['⚔️', '🛡️', '💠', '👑', '🦅', '🏰'];
-  static const rankColors = [
-    Color(0xFFB0BEC5), Color(0xFF64B5F6), Color(0xFFBA68C8),
-    Color(0xFFD5B36A), Color(0xFFE57373), Color(0xFFFFD54F),
-  ];
+  static const rankNames = ['التنين الفضي', 'التنين الأزرق', 'التنين البنفسجي', 'التنين الذهبي', 'التنين القرمزي', 'التنين الإمبراطوري'];
+  static const rankSymbols = ['🐉', '🐲', '🐉', '🐲', '🐉', '🐲'];
+  static const rankColors = dragonColors;
   Widget _rankPreview() {
     final accent = rankColors[previewRank];
     return Column(children: [
@@ -375,4 +393,47 @@ class _RoomScreenState extends State<RoomScreen> {
       ),
     );
   }
+}
+
+class DragonGiftPreview extends StatefulWidget {
+  final String icon;
+  final Color color;
+  const DragonGiftPreview({required this.icon, required this.color, super.key});
+  @override
+  State<DragonGiftPreview> createState() => _DragonGiftPreviewState();
+}
+class _DragonGiftPreviewState extends State<DragonGiftPreview> with SingleTickerProviderStateMixin {
+  late final AnimationController animation;
+  @override
+  void initState() {
+    super.initState();
+    animation = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))
+      ..repeat(reverse: true);
+  }
+  @override
+  void dispose() {
+    animation.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 260, height: 240,
+    child: AnimatedBuilder(animation: animation, builder: (context, child) {
+      final t = Curves.easeInOut.transform(animation.value);
+      return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        SizedBox(height: 175, child: Stack(alignment: Alignment.center, children: [
+          Container(width: 115 + t * 60, height: 115 + t * 60,
+            decoration: BoxDecoration(shape: BoxShape.circle,
+              border: Border.all(color: widget.color.withValues(alpha: 0.3 + 0.65 * t), width: 2 + t * 3),
+              boxShadow: [BoxShadow(color: widget.color.withValues(alpha: 0.2 + t * 0.3), blurRadius: 15 + t * 30)])),
+          Transform.translate(offset: Offset(0, -12 * t),
+            child: Transform.scale(scale: 0.9 + t * 0.25,
+              child: Text(widget.icon, style: const TextStyle(fontSize: 90)))),
+        ])),
+        const SizedBox(height: 8),
+        const Text('نموذج حركة أولي • المؤثر السينمائي والصوت لاحقًا',
+          textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white60)),
+      ]);
+    }),
+  );
 }
