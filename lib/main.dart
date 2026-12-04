@@ -403,7 +403,6 @@ class _RoomScreenState extends State<RoomScreen> {
     await prefs.setInt('mic_count_\${widget.name}', count);
     if (mounted) setState(() => micCount = count);
   }
-  int roomRankPreview = 0;
   void _showDragonEntrance() {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => const OnsRoyalEntranceScreen()));
