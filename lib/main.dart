@@ -5,6 +5,7 @@ import 'sender_appearance_preview.dart';
 import 'ons_appearance_screen.dart';
 import 'ons_room_profile_card.dart';
 import 'ons_royal_entrance_screen.dart';
+import 'ons_noble_screen.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'config/zego_config.dart';
 import 'package:flutter/material.dart';
@@ -269,6 +270,14 @@ class _HomeScreenState extends State<HomeScreen> {
       trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => const OnsAppearanceScreen())),
+    )),
+    const SizedBox(height: 12),
+    Card(child: ListTile(
+      leading: const Icon(Icons.workspace_premium, color: gold),
+      title: const Text('👑 النبيل • مملكة التنانين'),
+      subtitle: const Text('6 رتب • 18 ميزة • قائمة الزوار • غير مرئي'),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const OnsNobleScreen())),
     )),
     const SizedBox(height: 20),
     for (final item in [('👑', 'الرتب الملكية', 'فارس • دوق • لورد • ملك • إمبراطور • سلطان'),
