@@ -3,6 +3,7 @@ import 'ons_emoji_catalogue.dart';
 import 'dragon_subscriptions.dart';
 import 'sender_appearance_preview.dart';
 import 'ons_appearance_screen.dart';
+import 'ons_room_profile_card.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'config/zego_config.dart';
 import 'package:flutter/material.dart';
@@ -499,7 +500,10 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  Widget _micSeat(int index) => Column(mainAxisSize: MainAxisSize.min, children: [
+  Widget _micSeat(int index) => InkWell(
+    borderRadius: BorderRadius.circular(18),
+    onTap: () => OnsRoomProfileCard.showDemo(context, seat: index + 1),
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
     Container(
       width: 58, height: 58,
       decoration: BoxDecoration(
@@ -512,7 +516,7 @@ class _RoomScreenState extends State<RoomScreen> {
     ),
     const SizedBox(height: 6),
     Text('مقعد ${index + 1}', style: const TextStyle(fontSize: 11, color: Colors.white70)),
-  ]);
+  ]));
 
   @override
   Widget build(BuildContext context) {
