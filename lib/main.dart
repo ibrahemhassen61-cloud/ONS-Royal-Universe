@@ -352,47 +352,104 @@ class _RoomScreenState extends State<RoomScreen> {
     await prefs.setInt('mic_count_\${widget.name}', count);
     if (mounted) setState(() => micCount = count);
   }
+  Widget _micSeat(int index) => Column(mainAxisSize: MainAxisSize.min, children: [
+    Container(
+      width: 58, height: 58,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(colors: [Color(0xFF4C2B65), Color(0xFF1B152A)]),
+        border: Border.all(color: gold.withValues(alpha: 0.7), width: 1.5),
+        boxShadow: [BoxShadow(color: violet.withValues(alpha: 0.2), blurRadius: 12)],
+      ),
+      child: const Icon(Icons.mic_off_outlined, color: gold, size: 24),
+    ),
+    const SizedBox(height: 6),
+    Text('مقعد ${index + 1}', style: const TextStyle(fontSize: 11, color: Colors.white70)),
+  ]);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.name, style: const TextStyle(color: gold)), actions: [if (widget.isOwner) PopupMenuButton<int>(tooltip: 'عدد المايكات', icon: const Icon(Icons.settings), onSelected: _changeMicCount, itemBuilder: (_) => [4, 6, 8, 12].map((n) => PopupMenuItem(value: n, child: Text('$n مايكات'))).toList())]),
-      body: Column(
-        children: [
-          const SizedBox(height: 20),
-          Text('$micCount مقاعد صوتية', style: const TextStyle(fontSize: 20, color: gold)),
-          const SizedBox(height: 8),
-          Text(widget.isOwner ? 'أنت مالك هذه الغرفة على هذا الجهاز' : 'غرفة عرض — إعدادات المالك غير متاحة', style: const TextStyle(fontSize: 12)),
-          const SizedBox(height: 16),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(18),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4, mainAxisSpacing: 20, crossAxisSpacing: 12,
-              ),
-              itemCount: micCount,
-              itemBuilder: (context, index) => Column(
-                children: [
-                  const CircleAvatar(radius: 26, backgroundColor: Color(0xFF332B3C), child: Icon(Icons.mic_off, color: gold)),
-                  const SizedBox(height: 5),
-                  Text('مقعد ${index + 1}', style: const TextStyle(fontSize: 12)),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(children: [
-              Text('معرّف الغرفة: $roomId', style: const TextStyle(fontSize: 12)),
-              const SizedBox(height: 8),
-              FilledButton.icon(onPressed: _joinVoice, icon: const Icon(Icons.headset_mic), label: const Text('تجربة الصوت برمز مؤقت')),
-              const SizedBox(height: 8),
-              const Text('نسخة اختبار: الاتصال يحتاج Token صالحًا، ولا توجد مصادقة إنتاجية بعد.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
-            ]),
+      appBar: AppBar(
+        title: Text(widget.name, style: const TextStyle(color: gold, fontWeight: FontWeight.bold)),
+        actions: [
+          if (widget.isOwner) PopupMenuButton<int>(
+            tooltip: 'عدد المايكات',
+            icon: const Icon(Icons.settings, color: gold),
+            onSelected: _changeMicCount,
+            itemBuilder: (_) => [4, 6, 8, 12]
+              .map((n) => PopupMenuItem(value: n, child: Text('$n مايكات'))).toList(),
           ),
         ],
       ),
+      body: SafeArea(child: Column(children: [
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFF49306C), Color(0xFF1D142A)]),
+            border: Border.all(color: gold.withValues(alpha: 0.5)),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(children: [
+            const Text('🐉  ✦  👑  ✦  🐉', style: TextStyle(fontSize: 26)),
+            const SizedBox(height: 8),
+            Text(widget.name, textAlign: TextAlign.center,
+              style: const TextStyle(color: gold, fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text(widget.isOwner ? 'أنت مالك المجلس على هذا الجهاز' : 'مجلس تجريبي',
+              style: const TextStyle(fontSize: 12, color: Colors.white70)),
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text('🎙️ المقاعد الملكية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('$micCount مقعد', style: const TextStyle(color: gold)),
+          ])),
+        Expanded(child: GridView.builder(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4, mainAxisSpacing: 15, crossAxisSpacing: 6, childAspectRatio: 0.8),
+          itemCount: micCount,
+          itemBuilder: (_, index) => _micSeat(index),
+        )),
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          decoration: const BoxDecoration(color: panel,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+          child: Column(children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              _roomAction(Icons.music_note, 'موسيقى'),
+              _roomAction(Icons.card_giftcard, 'هدايا'),
+              _roomAction(Icons.chat_bubble_outline, 'دردشة'),
+              _roomAction(Icons.shield_outlined, 'إدارة'),
+            ]),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: _joinVoice,
+              icon: const Icon(Icons.headset_mic),
+              label: const Text('دخول تجربة الصوت المباشر'),
+            )),
+            const SizedBox(height: 8),
+            const Text('المقاعد والواجهة عرض محلي؛ الاتصال الفعلي يحتاج Token صالحًا.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white60)),
+          ]),
+        ),
+      ])),
     );
   }
+
+  Widget _roomAction(IconData icon, String label) => InkWell(
+    onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('$label: الواجهة جاهزة، والوظيفة الفعلية قيد التطوير'))),
+    child: Column(children: [
+      Icon(icon, color: gold),
+      const SizedBox(height: 5),
+      Text(label, style: const TextStyle(fontSize: 11)),
+    ]),
+  );
+
 }
 
 class DragonGiftPreview extends StatefulWidget {
