@@ -32,7 +32,7 @@ class OnsApp extends StatelessWidget {
         useMaterial3: true,
         appBarTheme: const AppBarTheme(backgroundColor: dark, centerTitle: true),
         cardTheme: CardThemeData(color: panel, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-        navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xFF171020), indicatorColor: violet.withValues(alpha: 0.38)),
+        navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xFF171020), indicatorColor: violet.withValues(alpha: 0.38), height: 62, labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11))),
       ),
       home: const HomeScreen(),
     );
@@ -217,11 +217,14 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ]);
 
-  Widget _gamesPage() => ListView(padding: const EdgeInsets.all(18), children: [
+  Widget _gamesPage() => ListView(padding: const EdgeInsets.all(10), children: [
     _header('🎮 صالة الألعاب', 'ألعاب اجتماعية قادمة لمجالس أُنس'),
     for (final game in [('🎲', 'النرد الملكي'), ('🧩', 'تحدي الذكاء'), ('🏆', 'مسابقة الأصدقاء')])
       Card(child: ListTile(
-        leading: Text(game.$1, style: const TextStyle(fontSize: 31)),
+        dense: true,
+        visualDensity: const VisualDensity(vertical: -3),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+        leading: Text(game.$1, style: const TextStyle(fontSize: 22)),
         title: Text(game.$2, textAlign: TextAlign.right),
         subtitle: const Text('قريبًا • لم يتم تطوير اللعبة بعد', textAlign: TextAlign.right),
         trailing: const Icon(Icons.lock_outline, color: gold),
@@ -234,31 +237,33 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _rankPreview() {
     final accent = rankColors[previewRank];
     return Column(children: [
-      DragonRankFrame(rank: previewRank, size: 128),
+      DragonRankFrame(rank: previewRank, size: 88),
       const SizedBox(height: 10),
-      Text(rankNames[previewRank], style: TextStyle(color: accent, fontSize: 22, fontWeight: FontWeight.bold)),
+      Text(rankNames[previewRank], style: TextStyle(color: accent, fontSize: 17, fontWeight: FontWeight.bold)),
       const Text('إطار متحرك تجريبي — ليس رتبة الحساب الفعلية',
         style: TextStyle(color: Colors.white60, fontSize: 11)),
-      const SizedBox(height: 12),
-      Wrap(alignment: WrapAlignment.center, spacing: 7, runSpacing: 7,
+      const SizedBox(height: 5),
+      Wrap(alignment: WrapAlignment.center, spacing: 4, runSpacing: 2,
         children: List.generate(rankNames.length, (i) => ChoiceChip(
           selected: previewRank == i,
-          label: Text(rankNames[i]),
+          label: Text(rankNames[i], style: const TextStyle(fontSize: 11)),
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 3),
           onSelected: (_) => setState(() => previewRank = i),
         )),
       ),
     ]);
   }
 
-  Widget _profilePage() => ListView(padding: const EdgeInsets.all(18), children: [
+  Widget _profilePage() => ListView(padding: const EdgeInsets.all(10), children: [
     _header('👤 هويتي الملكية', 'ملف تجريبي — تسجيل الحسابات قيد التطوير'),
     const SizedBox(height: 12),
-    const Center(child: CircleAvatar(radius: 49, backgroundColor: panel,
-      child: Icon(Icons.person, size: 56, color: gold))),
+    const Center(child: CircleAvatar(radius: 32, backgroundColor: panel,
+      child: Icon(Icons.person, size: 34, color: gold))),
     const SizedBox(height: 12),
-    const Center(child: Text('ضيف أُنس', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+    const Center(child: Text('ضيف أُنس', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
     const Center(child: Text('المستوى 1 • فارس مبتدئ', style: TextStyle(color: gold))),
-    const SizedBox(height: 25),
+    const SizedBox(height: 10),
     _rankPreview(),
     const SizedBox(height: 12),
     Card(child: ListTile(
