@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'ons_emoji_catalogue.dart';
 import 'dragon_subscriptions.dart';
+import 'sender_appearance_preview.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'config/zego_config.dart';
 import 'package:flutter/material.dart';
@@ -102,6 +103,14 @@ class _HomeScreenState extends State<HomeScreen> {
       trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => const DragonSubscriptionsScreen())),
+    )),
+    Card(child: ListTile(
+      leading: const Text('🏅', style: TextStyle(fontSize: 28)),
+      title: const Text('مستويات الإهداء الدائمة', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+      subtitle: const Text('7 درجات رومانية لكل فئة • إطار تنين وبطاقة ودخولية'),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const SenderAppearancePreview())),
     )),
     const SizedBox(height: 10),
     _header('🔥 مجالس أُنس', 'اكتشف الغرف أو أنشئ مجلسك الخاص'),
