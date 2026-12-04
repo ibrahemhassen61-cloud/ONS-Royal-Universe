@@ -502,6 +502,73 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
+  void _roomSheet(String title, List<(String, IconData, String)> entries) {
+    showModalBottomSheet<void>(
+      context: context, backgroundColor: panel, isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(title, style: const TextStyle(color: gold, fontSize: 19,
+            fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          GridView.builder(shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: entries.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4, mainAxisSpacing: 8, crossAxisSpacing: 8,
+              childAspectRatio: 0.95),
+            itemBuilder: (_, i) => InkWell(
+              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(entries[i].$3))),
+              child: Container(
+                decoration: BoxDecoration(color: dark,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: gold.withValues(alpha: .35))),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(entries[i].$2, color: gold, size: 26),
+                  const SizedBox(height: 6),
+                  Text(entries[i].$1, textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 11)),
+                ]))),
+          ),
+          const SizedBox(height: 12),
+          TextButton(onPressed: () => Navigator.pop(ctx),
+            child: const Text('إغلاق')),
+        ]),
+      )));
+  }
+
+  void _showRoomGifts() => _roomSheet('🎁 هدايا الغرفة • معاينة', [
+    ('تاج', Icons.workspace_premium_outlined, 'إرسال الهدايا يحتاج محفظة وخادمًا'),
+    ('تنين', Icons.auto_awesome, 'إرسال الهدايا يحتاج محفظة وخادمًا'),
+    ('وردة', Icons.local_florist_outlined, 'إرسال الهدايا يحتاج محفظة وخادمًا'),
+    ('ماسة', Icons.diamond_outlined, 'إرسال الهدايا يحتاج محفظة وخادمًا'),
+    ('قصر', Icons.castle_outlined, 'إرسال الهدايا يحتاج محفظة وخادمًا'),
+    ('نجمة', Icons.star_outline, 'إرسال الهدايا يحتاج محفظة وخادمًا'),
+    ('قلب', Icons.favorite_outline, 'إرسال الهدايا يحتاج محفظة وخادمًا'),
+    ('هدية', Icons.card_giftcard, 'إرسال الهدايا يحتاج محفظة وخادمًا'),
+  ]);
+
+  void _showRoomInfo() => _roomSheet('👑 معلومات المجلس', [
+    ('الأعضاء', Icons.people_outline, 'قائمة الحضور تحتاج اتصالًا حقيقيًا'),
+    ('المساهمة', Icons.emoji_events_outlined, 'المساهمة تحتاج هدايا موثقة'),
+    ('المستويات', Icons.military_tech_outlined, 'المستويات تحتاج خادمًا'),
+    ('العائلة', Icons.groups_outlined, 'العائلات قيد التطوير'),
+  ]);
+
+  void _showRoomAdmin() => _roomSheet('⚙️ إدارة المجلس', [
+    ('المايكات', Icons.mic_outlined, 'غيّر عدد المايكات من زر الإعدادات بالأعلى'),
+    ('قفل الغرفة', Icons.lock_outline, 'قفل الغرفة يحتاج خادمًا للتحقق'),
+    ('كتم', Icons.volume_off_outlined, 'الكتم يحتاج صلاحيات خادم'),
+    ('طرد', Icons.person_remove_outlined, 'الطرد يحتاج صلاحيات خادم'),
+    ('منع الكتابة', Icons.chat_bubble_outline, 'المنع يحتاج صلاحيات خادم'),
+    ('الموسيقى', Icons.music_note_outlined, 'تشغيل الموسيقى يحتاج تكامل صوتي'),
+    ('الترحيب', Icons.waving_hand_outlined, 'الترحيب قيد التطوير'),
+    ('بيانات الغرفة', Icons.edit_outlined, 'تعديل البيانات قيد التطوير'),
+  ]);
+
   Widget _micSeat(int index) => InkWell(
     borderRadius: BorderRadius.circular(18),
     onTap: () => OnsRoomProfileCard.showDemo(context, seat: index + 1),
@@ -539,14 +606,14 @@ class _RoomScreenState extends State<RoomScreen> {
         Container(
           width: double.infinity,
           margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [Color(0xFF49306C), Color(0xFF1D142A)]),
             border: Border.all(color: gold.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(22),
           ),
           child: Column(children: [
-            const Text('🐉  ✦  👑  ✦  🐉', style: TextStyle(fontSize: 26)),
+            const Text('🐉  ✦  👑  ✦  🐉', style: TextStyle(fontSize: 20)),
             const SizedBox(height: 8),
             Text(widget.name, textAlign: TextAlign.center,
               style: const TextStyle(color: gold, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -561,9 +628,10 @@ class _RoomScreenState extends State<RoomScreen> {
             Text('$micCount مقعد', style: const TextStyle(color: gold)),
           ])),
         Expanded(child: GridView.builder(
+          physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4, mainAxisSpacing: 15, crossAxisSpacing: 6, childAspectRatio: 0.8),
+            crossAxisCount: 4, mainAxisSpacing: 5, crossAxisSpacing: 6, childAspectRatio: 1.0),
           itemCount: micCount,
           itemBuilder: (_, index) => _micSeat(index),
         )),
@@ -573,11 +641,11 @@ class _RoomScreenState extends State<RoomScreen> {
             borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
           child: Column(children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-              _roomAction(Icons.music_note, 'موسيقى'),
-              _roomAction(Icons.card_giftcard, 'هدايا'),
+              InkWell(onTap: widget.isOwner ? _showRoomAdmin : _showRoomInfo, child: const Column(children: [Icon(Icons.music_note, color: gold), SizedBox(height: 5), Text('موسيقى', style: TextStyle(fontSize: 11))])),
+              InkWell(onTap: _showRoomGifts, child: const Column(children: [Icon(Icons.card_giftcard, color: gold), SizedBox(height: 5), Text('هدايا', style: TextStyle(fontSize: 11))])),
               InkWell(onTap: _showEmojiPanel, child: const Column(children: [Icon(Icons.emoji_emotions_outlined, color: gold), SizedBox(height: 5), Text('إيموجي', style: TextStyle(fontSize: 11))])),
               _roomAction(Icons.chat_bubble_outline, 'دردشة'),
-              _roomAction(Icons.shield_outlined, 'إدارة'),
+              InkWell(onTap: widget.isOwner ? _showRoomAdmin : _showRoomInfo, child: Column(children: [const Icon(Icons.shield_outlined, color: gold), const SizedBox(height: 5), Text(widget.isOwner ? 'إدارة' : 'معلومات', style: const TextStyle(fontSize: 11))])),
             ]),
             const SizedBox(height: 10),
             OutlinedButton.icon(onPressed: _showDragonEntrance,
