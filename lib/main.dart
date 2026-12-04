@@ -173,6 +173,42 @@ class _HomeScreenState extends State<HomeScreen> {
       )),
   ]);
 
+  int previewRank = 0;
+  static const rankNames = ['فارس', 'دوق', 'لورد', 'ملك', 'إمبراطور', 'سلطان'];
+  static const rankSymbols = ['⚔️', '🛡️', '💠', '👑', '🦅', '🏰'];
+  static const rankColors = [
+    Color(0xFFB0BEC5), Color(0xFF64B5F6), Color(0xFFBA68C8),
+    Color(0xFFD5B36A), Color(0xFFE57373), Color(0xFFFFD54F),
+  ];
+  Widget _rankPreview() {
+    final accent = rankColors[previewRank];
+    return Column(children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [accent.withValues(alpha: 0.28), panel]),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: accent, width: 1.5),
+        ),
+        child: Column(children: [
+          Text(rankSymbols[previewRank], style: const TextStyle(fontSize: 47)),
+          const SizedBox(height: 9),
+          Text('رتبة ${rankNames[previewRank]}', style: TextStyle(color: accent, fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 5),
+          const Text('معاينة للشارة والإطار — ليست رتبتك الفعلية', style: TextStyle(color: Colors.white60, fontSize: 11)),
+        ]),
+      ),
+      const SizedBox(height: 13),
+      Wrap(alignment: WrapAlignment.center, spacing: 7, runSpacing: 7,
+        children: List.generate(rankNames.length, (i) => ChoiceChip(
+          selected: previewRank == i,
+          label: Text('${rankSymbols[i]} ${rankNames[i]}'),
+          onSelected: (_) => setState(() => previewRank = i),
+        )),
+      ),
+    ]);
+  }
+
   Widget _profilePage() => ListView(padding: const EdgeInsets.all(18), children: [
     _header('👤 هويتي الملكية', 'ملف تجريبي — تسجيل الحسابات قيد التطوير'),
     const SizedBox(height: 12),
@@ -182,6 +218,8 @@ class _HomeScreenState extends State<HomeScreen> {
     const Center(child: Text('ضيف أُنس', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
     const Center(child: Text('المستوى 1 • فارس مبتدئ', style: TextStyle(color: gold))),
     const SizedBox(height: 25),
+    _rankPreview(),
+    const SizedBox(height: 20),
     for (final item in [('👑', 'الرتب الملكية', 'فارس • دوق • لورد • ملك • إمبراطور • سلطان'),
       ('💠', 'VIP', 'نظام مستقل عن الرتب'),
       ('🪙', 'المحفظة', 'الرصيد والشحن غير مفعّلين'),
