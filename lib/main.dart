@@ -1,3 +1,4 @@
+import 'ons_emoji_catalogue.dart';
 import 'dragon_subscriptions.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'config/zego_config.dart';
@@ -152,6 +153,15 @@ class _HomeScreenState extends State<HomeScreen> {
   static const dragonGiftIcons = ['🥚', '🐉', '🔥', '👑', '🏰', '🪄', '🪑', '💎', '🌀', '🐲'];
   int selectedDragonRank = 0;
   Widget _giftsPage() => ListView(padding: const EdgeInsets.all(18), children: [
+    Card(child: ListTile(
+      leading: const Text('🐉', style: TextStyle(fontSize: 28)),
+      title: const Text('متجر إيموجيات أُنس', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+      subtitle: const Text('مجاني • 7 باكيجات • كابلز • صداقة • VIP • رمضان والعيد'),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const OnsEmojiCatalogueScreen())),
+    )),
+    const SizedBox(height: 12),
     _header('🐉 خزينة التنانين', '60 هدية ملكية • عشر هدايا لكل رتبة'),
     const Text('معاينة تفاعلية للتصميم والحركة؛ لا يوجد خصم رصيد أو إرسال حقيقي حاليًا.',
       textAlign: TextAlign.right, style: TextStyle(color: Colors.white60, fontSize: 12)),
