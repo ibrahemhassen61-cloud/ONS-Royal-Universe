@@ -2,6 +2,7 @@ import 'dart:math';
 import 'ons_emoji_catalogue.dart';
 import 'dragon_subscriptions.dart';
 import 'sender_appearance_preview.dart';
+import 'ons_appearance_screen.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 import 'config/zego_config.dart';
 import 'package:flutter/material.dart';
@@ -256,6 +257,17 @@ class _HomeScreenState extends State<HomeScreen> {
     const Center(child: Text('المستوى 1 • فارس مبتدئ', style: TextStyle(color: gold))),
     const SizedBox(height: 25),
     _rankPreview(),
+    const SizedBox(height: 12),
+    Card(child: ListTile(
+      leading: const Icon(Icons.auto_awesome, color: gold, size: 28),
+      title: const Text('✨ المظهر', textAlign: TextAlign.right,
+        style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+      subtitle: const Text('الإطارات • الدخوليات • زينة الكتابة • البطاقة • الخلفيات • المايك',
+        textAlign: TextAlign.right),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => const OnsAppearanceScreen())),
+    )),
     const SizedBox(height: 20),
     for (final item in [('👑', 'الرتب الملكية', 'فارس • دوق • لورد • ملك • إمبراطور • سلطان'),
       ('💠', 'VIP', 'نظام مستقل عن الرتب'),
