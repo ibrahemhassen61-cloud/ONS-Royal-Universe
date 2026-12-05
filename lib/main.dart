@@ -1,3 +1,4 @@
+import 'royal_theme.dart';
 import 'dart:math';
 import 'ons_emoji_catalogue.dart';
 import 'ons_family_screen.dart';
@@ -17,10 +18,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const OnsApp());
 
-const gold = Color(0xFFFFD06A);
-const dark = Color(0xFF090513);
+const gold = RoyalTheme.goldLight;
+const dark = RoyalTheme.bgDark;
 const panel = Color(0xFF1C1030);
-const violet = Color(0xFFA029E8);
+const violet = RoyalTheme.purpleGlow;
 
 class OnsApp extends StatelessWidget {
   const OnsApp({super.key});
@@ -110,8 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [
-            Color(0xFF3B145E), Color(0xFF170923)]),
+          gradient: const LinearGradient(colors: [Color(0xFF381163), Color(0xFF1B0733)]),
           border: Border.all(color: gold.withValues(alpha: 0.7)),
           borderRadius: BorderRadius.circular(20)),
         child: Row(children: [
@@ -138,12 +138,10 @@ class _HomeScreenState extends State<HomeScreen> {
       Container(
         width: double.infinity, padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [
-            Color(0xFF4A1678), Color(0xFF210C3D)]),
+          gradient: const LinearGradient(colors: [Color(0xFF381163), Color(0xFF1B0733)]),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: gold.withValues(alpha: 0.7)),
-          boxShadow: [BoxShadow(color: violet.withValues(alpha: 0.25),
-            blurRadius: 16)]),
+          boxShadow: [BoxShadow(color: violet.withValues(alpha: 0.25), blurRadius: 16)]),
         child: const Column(children: [
           Icon(Icons.auto_awesome, color: gold, size: 27),
           SizedBox(height: 6),
@@ -163,10 +161,9 @@ class _HomeScreenState extends State<HomeScreen> {
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [
-              Color(0xFF34124E), Color(0xFF160A27)]),
+            gradient: const LinearGradient(colors: [Color(0xFF280B47), Color(0xFF140524)]),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: gold.withValues(alpha: 0.5))),
+            border: Border.all(color: gold.withValues(alpha: 0.65))),
           child: ListTile(
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) =>
