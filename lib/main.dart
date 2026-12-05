@@ -17,10 +17,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const OnsApp());
 
-const gold = Color(0xFFD5B36A);
-const dark = Color(0xFF0B0914);
-const panel = Color(0xFF21182F);
-const violet = Color(0xFF6C3DA5);
+const gold = Color(0xFFFFD06A);
+const dark = Color(0xFF090513);
+const panel = Color(0xFF1C1030);
+const violet = Color(0xFFA029E8);
 
 class OnsApp extends StatelessWidget {
   const OnsApp({super.key});
@@ -35,7 +35,7 @@ class OnsApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark),
         useMaterial3: true,
         appBarTheme: const AppBarTheme(backgroundColor: dark, centerTitle: true),
-        cardTheme: CardThemeData(color: panel, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+        cardTheme: CardThemeData(color: panel, shape: RoundedRectangleBorder(side: BorderSide(color: violet.withValues(alpha: 0.45)), borderRadius: BorderRadius.circular(16))),
         navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xFF171020), indicatorColor: violet.withValues(alpha: 0.38), height: 62, labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11))),
       ),
       home: const HomeScreen(),
@@ -303,29 +303,34 @@ class _HomeScreenState extends State<HomeScreen> {
             MaterialPageRoute<void>(builder: (_) => const OnsCouplesScreen()))),
           ('الألعاب', Icons.sports_esports, () => setState(() => selected = 2)),
           ('المحفظة', Icons.account_balance_wallet_outlined, null),
-          ('العائلة', Icons.groups_outlined, null),
-          ('الإعدادات', Icons.settings_outlined, null),
+                    ('الإعدادات', Icons.settings_outlined, null),
         ];
         return GridView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: const NeverScrollableScrollPhysics(),
           itemCount: items.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
-            mainAxisSpacing: 6, crossAxisSpacing: 6,
-            mainAxisExtent: 82),
+            mainAxisSpacing: 7, crossAxisSpacing: 7,
+            mainAxisExtent: 72),
           itemBuilder: (_, i) => InkWell(
             onTap: items[i].$3 ?? () => ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('${items[i].$1} قيد التطوير'))),
             borderRadius: BorderRadius.circular(12),
             child: Container(
               decoration: BoxDecoration(
-                color: panel, borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: gold.withValues(alpha: 0.22))),
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: [Color(0xFF442062), Color(0xFF1B0D2B), Color(0xFF12091D)]),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: violet.withValues(alpha: 0.55))),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(items[i].$2, color: gold, size: 23),
-                const SizedBox(height: 5),
+                Container(padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(shape: BoxShape.circle,
+                    color: violet.withValues(alpha: 0.22),
+                    border: Border.all(color: gold.withValues(alpha: 0.40))),
+                  child: Icon(items[i].$2, color: gold, size: 21)),
+                const SizedBox(height: 3),
                 Text(items[i].$1, maxLines: 1, textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11)),
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
               ]),
             ),
           ),
@@ -338,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('👑 أُنس | ONS', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+        title: const Text('🐉 أُنس | ONS', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
         actions: [IconButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('الإشعارات قيد التطوير'))),
           icon: const Icon(Icons.notifications_none, color: gold))],
