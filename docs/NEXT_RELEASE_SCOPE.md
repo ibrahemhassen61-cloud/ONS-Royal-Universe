@@ -58,3 +58,14 @@ Status: product requirements approved; NOT a claim of implemented functionality.
 - Additional advanced room capacity unlocks at a higher family progression milestone (user gave family level 10 as an example), allowing two advanced rooms; exact threshold remains to be agreed.
 - Display progression as named stages/tiers, not a cluttered list of numeric levels 1–10; stage names and unlock requirements to be agreed.
 - Family ownership, role delegation, persistent rooms, eligibility and capacity enforcement require authenticated server-side data and permissions.
+
+## Family system clarification — latest approved direction
+- Exact name of the optional seat: **مايك العشي** (not مايك المضيف). This is one extra seat beside room owner, controlled (open/close) by room owner; can host an invited presenter for an event. Unlocks at ROOM level 3, not available at room level 1.
+- Family creation costs a proposed **1,000,000 diamonds**; server must enforce verified payment before activation. This amount is currently a product specification, not a live price.
+- A newly established family starts with one ordinary persistent room at room level 1, with owner seat and eight ordinary seats in 4x2 layout.
+- Family progression comes from member contributions, qualifying top-ups and gifts exchanged between family members. Prevent circular gift-farming and double-counting in server-side rules; exact weights and limits remain to be set.
+- Family progression uses a chronological series of named ranks for user-facing display, with numeric internal thresholds for feature unlocks (including room level 3).
+- Advanced family rooms gain richer cosmetic/decorative room levels and unlockable features as progression increases.
+- Family owner can retain room management or assign it to a family member; family retains ownership of the room.
+- A second advanced room at family level 10 was previously suggested as an example, not yet a final threshold.
+- Couples' adjacent-mic romantic effects remain a separate relationship feature and should not be conflated with مايك العشي.
