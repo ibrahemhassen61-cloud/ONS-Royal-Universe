@@ -14,6 +14,12 @@ class _OnsDetailedProfileScreenState extends State<OnsDetailedProfileScreen> {
   static const tabs = ['منشورات', 'الملف الشخصي', 'الشرف', 'العلاقة'];
   int selected = 1;
   int albumPage = 0;
+  Widget _profileChip(String text) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    decoration: BoxDecoration(color: const Color(0xBB23112F),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: gold.withValues(alpha: .5))),
+    child: Text(text, style: const TextStyle(fontSize: 10, color: gold)));
   Widget tile(String title, IconData icon, {VoidCallback? onTap, String? subtitle}) =>
     InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14),
       child: Container(padding: const EdgeInsets.all(12),
@@ -109,22 +115,42 @@ class _OnsDetailedProfileScreenState extends State<OnsDetailedProfileScreen> {
     body: SafeArea(child: Padding(
       padding: const EdgeInsets.all(10),
       child: Column(children: [
-        Container(height: 150, width: double.infinity,
+        Container(height: 190, width: double.infinity,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF502A78), Color(0xFF140E24)]),
+            gradient: const LinearGradient(begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF6C2C98), Color(0xFF24143E), Color(0xFF0D0A1A)]),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: gold.withValues(alpha: .55))),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Container(padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(shape: BoxShape.circle,
-                border: Border.all(color: gold, width: 2)),
-              child: const CircleAvatar(radius: 30,
-                backgroundColor: Color(0xFF291B40),
-                child: Icon(Icons.person, size: 35, color: gold))),
-            const SizedBox(height: 5),
-            const Text('ضيف أُنس', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const Text('ملف تجريبي • لا توجد إحصائيات موثقة',
-              style: TextStyle(fontSize: 10, color: Colors.white60)),
+            border: Border.all(color: gold.withValues(alpha: .7))),
+          child: Stack(children: [
+            const Positioned(top: 8, right: 16,
+              child: Icon(Icons.auto_awesome, color: Color(0x80F7D289), size: 35)),
+            const Positioned(top: 18, left: 22,
+              child: Icon(Icons.castle_outlined, color: Color(0x70D5B36A), size: 67)),
+            Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Container(padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(shape: BoxShape.circle,
+                  gradient: const SweepGradient(colors: [gold, purple, gold, purple, gold]),
+                  boxShadow: [BoxShadow(color: purple.withValues(alpha: .6),
+                    blurRadius: 20)]),
+                child: const CircleAvatar(radius: 36,
+                  backgroundColor: Color(0xFF291B40),
+                  child: Icon(Icons.person, size: 39, color: gold))),
+              const SizedBox(height: 7),
+              const Text('👑 ضيف أُنس', style: TextStyle(
+                fontSize: 19, color: gold, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 3),
+              const Text('حساب تجريبي • أضف صورتك بعد تسجيل الدخول',
+                style: TextStyle(fontSize: 10, color: Colors.white70)),
+              const SizedBox(height: 8),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                _profileChip('🐉 الفارس'),
+                const SizedBox(width: 7),
+                _profileChip('💎 VIP'),
+                const SizedBox(width: 7),
+                _profileChip('🏆 الشرف'),
+              ]),
+            ])),
           ])),
         const SizedBox(height: 9),
         Row(children: List.generate(tabs.length, (i) =>
