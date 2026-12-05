@@ -123,13 +123,13 @@ class _HomeScreenState extends State<HomeScreen> {
     Row(children: [
       Expanded(child: _stat('👑', '٦ رتب', 'ملكية')),
       const SizedBox(width: 8),
-      Expanded(child: _stat('🎙️', '١٢ مايك', 'حد أقصى')),
+      Expanded(child: _stat('🎙️', '٨ مايكات', 'أساسية')),
       const SizedBox(width: 8),
       Expanded(child: _stat('🎁', 'هدايا', 'ملكية')),
     ]),
     Card(child: ListTile(
       leading: const Text('🐉', style: TextStyle(fontSize: 28)),
-      title: const Text('النبيل • عضويات التنانين', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+      title: const Text('النبيل • الرتب الملكية', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
       subtitle: const Text('6 رتب • 18 ميزة • الاشتراكات والأسعار لم تُفعّل بعد'),
       trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -138,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Card(child: ListTile(
       leading: const Text('🏅', style: TextStyle(fontSize: 28)),
       title: const Text('مستويات الإهداء الدائمة', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
-      subtitle: const Text('7 درجات رومانية لكل فئة • إطار تنين وبطاقة ودخولية'),
+      subtitle: const Text('مستوى الشرف يرتفع بقيمة الهدايا المُرسلة'),
       trailing: const Icon(Icons.arrow_forward_ios, size: 16),
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => const SenderAppearancePreview())),
@@ -188,60 +188,106 @@ class _HomeScreenState extends State<HomeScreen> {
     ]),
   );
 
-  static const dragonRanks = ['الفضي', 'الأزرق', 'البنفسجي', 'الذهبي', 'القرمزي', 'الإمبراطوري'];
-  static const dragonColors = [Color(0xFFB0BEC5), Color(0xFF42A5F5), Color(0xFFAB47BC), Color(0xFFFFCA28), Color(0xFFEF5350), Color(0xFFFFD54F)];
-  static const dragonGifts = ['بيضة التنين', 'جناح التنين', 'لهيب الأسطورة', 'التاج المسحور', 'القصر الطائر', 'المطبخ السحري', 'عرش التنانين', 'كنز الإمبراطور', 'بوابة الخلود', 'زئير التنين'];
-  static const dragonGiftIcons = ['🥚', '🐉', '🔥', '👑', '🏰', '🪄', '🪑', '💎', '🌀', '🐲'];
-  int selectedDragonRank = 0;
-  Widget _giftsPage() => ListView(padding: const EdgeInsets.all(18), children: [
-    Card(child: ListTile(
-      leading: const Text('🐉', style: TextStyle(fontSize: 28)),
-      title: const Text('متجر إيموجيات أُنس', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
-      subtitle: const Text('مجاني • 7 باكيجات • كابلز • صداقة • VIP • رمضان والعيد'),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => const OnsEmojiCatalogueScreen())),
-    )),
-    const SizedBox(height: 12),
-    _header('🐉 خزينة التنانين', '60 هدية ملكية • عشر هدايا لكل رتبة'),
-    const Text('معاينة تفاعلية للتصميم والحركة؛ لا يوجد خصم رصيد أو إرسال حقيقي حاليًا.',
-      textAlign: TextAlign.right, style: TextStyle(color: Colors.white60, fontSize: 12)),
-    const SizedBox(height: 14),
-    Wrap(spacing: 7, runSpacing: 7, alignment: WrapAlignment.end,
-      children: List.generate(dragonRanks.length, (i) => ChoiceChip(
-        selected: selectedDragonRank == i,
-        label: Text('تنين ${dragonRanks[i]}'),
-        onSelected: (_) => setState(() => selectedDragonRank = i),
+  int giftCategory = 0;
+  static const giftSymbols = ['🌹', '💜', '🎂', '🧸', '💎', '👑', '🏰', '🦋',
+    '🚘', '🛥️', '🌌', '🦄', '🌟', '💐', '🎆', '🏆'];
+  static const giftNames = ['وردة ملكية', 'قلب أُنس', 'كيكة الاحتفال', 'دبدوب',
+    'ماسة', 'تاج', 'قصر', 'فراشة', 'سيارة فاخرة', 'يخت', 'مجرة',
+    'حصان أسطوري', 'نجمة', 'باقة ورد', 'ألعاب نارية', 'كأس'];
+  int _giftPrice(int index) {
+    if (index == 159) return 5000000;
+    if (index < 32) return 100 + index * 200;
+    if (index < 64) return 10000 + (index - 32) * 300;
+    if (index < 96) return 20000 + (index - 64) * 300;
+    if (index < 128) return 30000 + (index - 96) * 2200;
+    if (index < 152) return 100000 + (index - 128) * 37000;
+    return 1000000 + (index - 152) * 500000;
+  }
+  String _giftEffect(int price) {
+    if (price >= 1000000) return 'أسطوري • إعلان عام عند الربط بالخادم';
+    if (price >= 100000) return 'ملكي متعدد المراحل';
+    if (price >= 30000) return 'سينمائي';
+    if (price >= 20000) return 'تأثير قوي';
+    if (price >= 10000) return 'تأثير فاخر';
+    return 'تأثير خفيف';
+  }
+  Widget _giftsPage() => Column(children: [
+    const SizedBox(height: 8),
+    const Text('🎁 متجر أُنس', style: TextStyle(
+      fontSize: 21, fontWeight: FontWeight.bold, color: gold)),
+    const Text('160 هدية عامة • من 100 إلى 5,000,000 عملة',
+      style: TextStyle(fontSize: 11, color: Colors.white70)),
+    const SizedBox(height: 8),
+    Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(children: [
+        for (final entry in ['الكل', 'VIP', 'النبيل'].asMap().entries)
+          Expanded(child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: ChoiceChip(
+              selected: giftCategory == entry.key,
+              label: Text(entry.value, style: const TextStyle(fontSize: 11)),
+              onSelected: (_) => setState(() => giftCategory = entry.key),
+            ),
+          )),
+      ])),
+    if (giftCategory == 0)
+      Expanded(child: GridView.builder(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+        itemCount: 160,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3, childAspectRatio: 0.88,
+          crossAxisSpacing: 7, mainAxisSpacing: 7),
+        itemBuilder: (_, i) {
+          final price = _giftPrice(i);
+          return InkWell(
+            onTap: () => showDialog<void>(context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text('${giftNames[i % giftNames.length]} ${i + 1}'),
+                content: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(giftSymbols[i % giftSymbols.length],
+                    style: const TextStyle(fontSize: 66)),
+                  Text('$price عملة', style: const TextStyle(color: gold)),
+                  Text(_giftEffect(price)),
+                  const SizedBox(height: 10),
+                  const Text('معاينة فهرس فقط؛ الرسوم والصوت والتحويلات الحقيقية لم تُنفذ بعد.',
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+                ]),
+                actions: [TextButton(onPressed: () => Navigator.pop(ctx),
+                  child: const Text('إغلاق'))])),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [
+                  Color(0xFF3D1A5E), Color(0xFF1A0D2B)]),
+                border: Border.all(color: violet.withValues(alpha: 0.65)),
+                borderRadius: BorderRadius.circular(13)),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(giftSymbols[i % giftSymbols.length],
+                  style: const TextStyle(fontSize: 31)),
+                const SizedBox(height: 5),
+                Text('${giftNames[i % giftNames.length]} ${i + 1}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10)),
+                const SizedBox(height: 4),
+                Text('💎 $price', maxLines: 1,
+                  style: const TextStyle(fontSize: 10, color: gold)),
+              ]),
+            ),
+          );
+        },
+      ))
+    else
+      Expanded(child: Center(child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Text(giftCategory == 1
+          ? 'هدايا VIP الحصرية • تُضاف بعد تحديد عناصرها وتصميماتها'
+          : 'هدايا النبيل الحصرية • تُضاف بعد تحديد عناصرها وتصميماتها',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: gold)),
       ))),
-    const SizedBox(height: 14),
-    Container(padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: dragonColors[selectedDragonRank].withValues(alpha: 0.12),
-        border: Border.all(color: dragonColors[selectedDragonRank]),
-        borderRadius: BorderRadius.circular(18)),
-      child: Text('🐉 التنين ${dragonRanks[selectedDragonRank]} • 10 هدايا حصرية',
-        textAlign: TextAlign.center, style: TextStyle(color: dragonColors[selectedDragonRank], fontWeight: FontWeight.bold))),
-    const SizedBox(height: 14),
-    GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-      itemCount: dragonGifts.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, childAspectRatio: 1.05, crossAxisSpacing: 10, mainAxisSpacing: 10),
-      itemBuilder: (_, i) => Card(child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-          title: Text(dragonGifts[i], textAlign: TextAlign.center),
-          content: DragonGiftPreview(icon: dragonGiftIcons[i], color: dragonColors[selectedDragonRank]),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))],
-        )),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(dragonGiftIcons[i], style: const TextStyle(fontSize: 40)),
-          const SizedBox(height: 9),
-          Text(dragonGifts[i], textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-          const SizedBox(height: 6),
-          Text('شاهد التأثير ✦', style: TextStyle(color: dragonColors[selectedDragonRank], fontSize: 11)),
-        ]),
-      )),
-    ),
+    const Padding(padding: EdgeInsets.all(8),
+      child: Text('كتالوج تجريبي بعناصر مؤقتة • لا يوجد إرسال أو خصم رصيد',
+        style: TextStyle(fontSize: 10, color: Colors.white60))),
   ]);
 
   Widget _gamesPage() => ListView(padding: const EdgeInsets.all(10), children: [
