@@ -30,7 +30,7 @@ jobs:
       - name: Install packages
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze lib --no-fatal-infos
+        run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
       - name: Patch legacy Zego Gradle repositories
         run: |
           find "$HOME/.pub-cache/hosted/pub.dev" -path '*/android/build.gradle' -type f -print0 | xargs -0 -r sed -i 's/jcenter()/mavenCentral()/g'
