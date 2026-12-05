@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 
 import 'ons_room_invite.dart';
 import 'ons_room_local_chat.dart';
+import 'ons_local_community.dart';
+import 'ons_royal_wardrobe.dart';
+import 'ons_royal_emoji_preview.dart';
 import 'ons_royal_admin_preview.dart';
 import 'ons_royal_gifts.dart';
 import 'ons_royal_room_chrome.dart';
@@ -14,20 +17,14 @@ import 'ons_vip_ids_screen.dart';
 import 'ons_connected_voice_room.dart';
 import 'ons_voice_configuration.dart';
 import 'ons_voice_gateway.dart';
-import 'ons_visual_previews.dart';
 import 'royal_theme.dart';
 
-import 'dart:math';
-
-import 'ons_emoji_catalogue.dart';
 import 'ons_family_screen.dart';
 import 'ons_couples_screen.dart';
 import 'sender_appearance_preview.dart';
-import 'ons_appearance_screen.dart';
 import 'ons_store_screen.dart';
 import 'ons_detailed_profile_screen.dart';
 import 'ons_room_profile_card.dart';
-import 'ons_royal_entrance_screen.dart';
 import 'ons_noble_screen.dart';
 import 'ons_profile_visitors_screen.dart';
 
@@ -111,6 +108,20 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selected = 0;
   Future<OnsAccountId>? _displayIdRequest;
+  OnsWardrobeItem? _selectedFrame;
+
+  Future<void> _restoreWardrobeFrame() async {
+    final item = await readOnsWardrobeSelection(OnsWardrobeTab.frames);
+    if (mounted) setState(() => _selectedFrame = item);
+  }
+
+  Future<void> _openWardrobe() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const OnsRoyalWardrobe()));
+    if (mounted) await _restoreWardrobeFrame();
+  }
+
   final rooms = [
     'الصالون الملكي',
     'ليالي أُنس',
@@ -135,6 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     if (widget.voice != null || widget.voiceSetupFailed) rooms.clear();
     _loadRooms();
+    _restoreWardrobeFrame();
   }
 
   Future<void> _loadRooms() async {
@@ -392,6 +404,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: widget.voiceSetupFailed ? null : _joinByCode,
+        icon: const Icon(Icons.key_outlined),
+        label: const Text('دخول مجلس برمز'),
+      ),
       const SizedBox(height: 14),
       Container(
         width: double.infinity,
@@ -460,11 +478,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       const SizedBox(height: 10),
-      OutlinedButton.icon(
-        onPressed: widget.voiceSetupFailed ? null : _joinByCode,
-        icon: const Icon(Icons.key_outlined),
-        label: const Text('دخول مجلس برمز'),
-      ),
       OutlinedButton.icon(
         onPressed: roomsReady && !creatingRoom && !widget.voiceSetupFailed
             ? _createRoom
@@ -542,11 +555,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Row(
             children: [
-              const CircleAvatar(
-                radius: 29,
-                backgroundColor: panel,
-                child: Icon(Icons.person, color: gold, size: 30),
-              ),
+              if (_selectedFrame case final frame?)
+                OnsWardrobeEmblem(item: frame, size: 58)
+              else
+                const CircleAvatar(
+                  radius: 29,
+                  backgroundColor: panel,
+                  child: Icon(Icons.person, color: gold, size: 30),
+                ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -588,16 +604,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                (
-                  'المظهر',
-                  Icons.auto_awesome,
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const OnsAppearanceScreen(),
-                    ),
-                  ),
-                ),
+                ('المظهر', Icons.auto_awesome, _openWardrobe),
                 (
                   'المتجر',
                   Icons.storefront,
@@ -678,6 +685,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   Icons.sports_esports,
                   () => setState(() => selected = 2),
                 ),
+                (
+                  'المنتدى',
+                  Icons.forum_outlined,
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const OnsLocalCommunity(),
+                    ),
+                  ),
+                ),
+                (
+                  'الفعاليات',
+                  Icons.emoji_events_outlined,
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const OnsLocalCommunity(showEvents: true),
+                    ),
+                  ),
+                ),
                 ('المحفظة', Icons.account_balance_wallet_outlined, null),
                 if (widget.voice == null && !widget.voiceSetupFailed)
                   (
@@ -692,13 +717,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ('الإعدادات', Icons.settings_outlined, null),
               ];
               return GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 12),
                 itemCount: items.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 4,
                   mainAxisSpacing: 7,
                   crossAxisSpacing: 7,
-                  mainAxisExtent: 72,
+                  mainAxisExtent: 80,
                 ),
                 itemBuilder: (_, i) => InkWell(
                   onTap:
@@ -738,7 +763,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: 3),
                         Text(
                           items[i].$1,
-                          maxLines: 1,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 10,
@@ -865,6 +891,7 @@ class _RoomScreenState extends State<RoomScreen> {
   int roomLevel = 1;
   bool loverMicOpen = false;
   int roomTheme = 0;
+  String roomDescription = '';
   String get roomId => widget.roomId;
 
   Future<void> _copyRoomCode() async {
@@ -1012,6 +1039,7 @@ class _RoomScreenState extends State<RoomScreen> {
         false;
     if (!mounted) return;
     setState(() {
+      roomDescription = prefs.getString('ons_room_description_$roomId') ?? '';
       roomTheme = OnsRoyalPalettes.normalize(
         prefs.getInt(OnsRoyalPalettes.keyFor(roomId)) ?? 0,
       );
@@ -1053,197 +1081,14 @@ class _RoomScreenState extends State<RoomScreen> {
 
   void _showDragonEntrance() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const OnsRoyalEntranceScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            const OnsRoyalWardrobe(initialTab: OnsWardrobeTab.entrances),
+      ),
     );
   }
 
-  void _showEmojiPanel() {
-    final rng = Random.secure();
-    final visiblePacks = onsEmojiPacks
-        .where((p) => p.access != OnsEmojiAccess.vip)
-        .toList();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: panel,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => DefaultTabController(
-        length: visiblePacks.length,
-        child: SizedBox(
-          height: MediaQuery.sizeOf(sheetContext).height * 0.70,
-          child: Column(
-            children: [
-              const SizedBox(height: 14),
-              const Text(
-                '🐉 إيموجيات أُنس',
-                style: TextStyle(
-                  color: gold,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'كل الباكيجات ظاهرة للمعاينة • VIP خاص بالمشتركين',
-                style: TextStyle(fontSize: 11, color: Colors.white70),
-              ),
-              TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: visiblePacks.map((p) => Tab(text: p.name)).toList(),
-              ),
-              Expanded(
-                child: TabBarView(
-                  children: visiblePacks.map((pack) {
-                    final isFree = pack.access == OnsEmojiAccess.free;
-                    final hint = switch (pack.access) {
-                      OnsEmojiAccess.free => 'مجاني',
-                      OnsEmojiAccess.paid => 'باكيج بالماس • الشراء قريبًا',
-                      OnsEmojiAccess.couples =>
-                        'يتفتح مجانًا عند كابلز Level 12',
-                      OnsEmojiAccess.friends =>
-                        'يتفتح مجانًا عند الصديق الصدوق Level 12',
-                      OnsEmojiAccess.seasonal => 'باكيج موسمي',
-                      OnsEmojiAccess.vip => '',
-                    };
-                    final actions = <String>[
-                      ...pack.actions,
-                      if (isFree && pack.name == 'تحيات أونس') ...[
-                        '🎲 النرد',
-                        '🎡 الروليت',
-                      ],
-                    ];
-                    return Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(
-                            hint,
-                            style: const TextStyle(color: gold),
-                          ),
-                        ),
-                        Expanded(
-                          child: GridView.builder(
-                            padding: const EdgeInsets.all(12),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  childAspectRatio: 1.05,
-                                  crossAxisSpacing: 8,
-                                  mainAxisSpacing: 8,
-                                ),
-                            itemCount: actions.length,
-                            itemBuilder: (ctx, index) {
-                              final action = actions[index];
-                              return Card(
-                                child: InkWell(
-                                  onTap: () {
-                                    if (!isFree) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            '$hint — لا يوجد شراء أو فتح فعلي حاليًا',
-                                          ),
-                                        ),
-                                      );
-                                      return;
-                                    }
-                                    if (action == '🎲 النرد') {
-                                      final roll = rng.nextInt(6) + 1;
-                                      showDialog<void>(
-                                        context: context,
-                                        builder: (d) => AlertDialog(
-                                          title: const Text('🎲 نتيجة النرد'),
-                                          content: Text(
-                                            '$roll',
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              fontSize: 64,
-                                              color: gold,
-                                            ),
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () => Navigator.pop(d),
-                                              child: const Text('تمام'),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    } else if (action == '🎡 الروليت') {
-                                      final number = rng.nextInt(10) + 1;
-                                      showDialog<void>(
-                                        context: context,
-                                        builder: (d) => AlertDialog(
-                                          title: const Text('🎡 روليت اجتماعي'),
-                                          content: Text(
-                                            'الرقم العشوائي: $number',
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              fontSize: 24,
-                                            ),
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () => Navigator.pop(d),
-                                              child: const Text('تمام'),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    } else {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'معاينة: $action • إرسال الإيموجي المتحرك قيد التطوير',
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        action.split(' ').first,
-                                        style: const TextStyle(fontSize: 29),
-                                      ),
-                                      const SizedBox(height: 5),
-                                      Text(
-                                        action,
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(fontSize: 11),
-                                      ),
-                                      if (!isFree)
-                                        const Icon(
-                                          Icons.lock_outline,
-                                          size: 14,
-                                          color: gold,
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  void _showEmojiPanel() => showOnsRoyalEmojiPreview(context);
 
   void _roomSheet(String title, List<(String, IconData, String)> entries) {
     showModalBottomSheet<void>(
@@ -1279,9 +1124,9 @@ class _RoomScreenState extends State<RoomScreen> {
                   childAspectRatio: 0.95,
                 ),
                 itemBuilder: (_, i) => InkWell(
-                  onTap: () =>
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(SnackBar(content: Text(entries[i].$3))),
+                  onTap: () => ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(entries[i].$3))),
                   child: Container(
                     decoration: BoxDecoration(
                       color: dark,
@@ -1388,6 +1233,42 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+  Future<void> _editRoomDescription() async {
+    if (!widget.isOwner) return;
+    var draft = roomDescription;
+    final description = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('وصف المجلس على هذا الجهاز'),
+        content: TextFormField(
+          initialValue: roomDescription,
+          maxLength: 140,
+          maxLines: 3,
+          onChanged: (value) => draft = value,
+          decoration: const InputDecoration(
+            hintText: 'مثال: أهلاً بيكم في الصالون الملكي',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, draft.trim()),
+            child: const Text('حفظ الوصف'),
+          ),
+        ],
+      ),
+    );
+    if (description == null || !mounted) return;
+    final p = await SharedPreferences.getInstance();
+    if (await p.setString('ons_room_description_$roomId', description) &&
+        mounted) {
+      setState(() => roomDescription = description);
+    }
+  }
+
   void _showRoomInfo() => _roomSheet('👑 معلومات المجلس', [
     ('الأعضاء', Icons.people_outline, 'قائمة الحضور تحتاج اتصالًا حقيقيًا'),
     ('المساهمة', Icons.emoji_events_outlined, 'المساهمة تحتاج هدايا موثقة'),
@@ -1441,6 +1322,10 @@ class _RoomScreenState extends State<RoomScreen> {
                   _chooseRoomBackground();
                   return;
                 }
+                if (value == 'description') {
+                  _editRoomDescription();
+                  return;
+                }
                 if (value == 'lover') {
                   _toggleLoverMic();
                   return;
@@ -1457,6 +1342,10 @@ class _RoomScreenState extends State<RoomScreen> {
                 const PopupMenuItem(
                   value: 'background',
                   child: Text('خلفية المجلس'),
+                ),
+                const PopupMenuItem(
+                  value: 'description',
+                  child: Text('وصف المجلس'),
                 ),
                 const PopupMenuDivider(),
                 const PopupMenuItem(
@@ -1511,6 +1400,17 @@ class _RoomScreenState extends State<RoomScreen> {
                       level: roomLevel,
                       micCount: micCount,
                     ),
+                    if (roomDescription.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
+                        child: Text(
+                          roomDescription,
+                          textAlign: TextAlign.center,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

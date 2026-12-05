@@ -48,7 +48,7 @@ jobs:
       - name: Analyze
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
       - name: Test
-        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart test/ons_voice_connect_flow_test.dart test/ons_voice_warmup_test.dart test/ons_vip_ids_test.dart test/ons_royal_trend_test.dart test/ons_royal_gifts_test.dart test/ons_royal_room_chrome_test.dart test/ons_royal_admin_preview_test.dart
+        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart test/ons_voice_connect_flow_test.dart test/ons_voice_warmup_test.dart test/ons_vip_ids_test.dart test/ons_royal_trend_test.dart test/ons_royal_gifts_test.dart test/ons_royal_room_chrome_test.dart test/ons_royal_admin_preview_test.dart test/ons_royal_wardrobe_test.dart test/ons_royal_emoji_preview_test.dart test/ons_local_community_test.dart
       - name: Patch legacy Zego Gradle repositories
         run: |
           find "$HOME/.pub-cache/hosted/pub.dev" -path '*/android/build.gradle' -type f -print0 | xargs -0 -r sed -i 's/jcenter()/mavenCentral()/g'

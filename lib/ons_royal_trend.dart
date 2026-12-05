@@ -47,9 +47,9 @@ final class OnsRoyalPalettes {
     'غروب وردي',
     'الحديقة الملكية',
     'ظل التنين',
-    'فجر لؤلؤي',
-    'رمال ذهبية',
-    'جزيرة اليشم',
+    '🇪🇬 ليل النيل',
+    '🇸🇦 رمال ذهبية',
+    '🇭🇰 جزيرة اليشم',
   ];
   static int normalize(int index) =>
       index >= 0 && index < colors.length ? index : 0;
