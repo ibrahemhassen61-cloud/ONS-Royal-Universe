@@ -341,7 +341,7 @@ class RoomScreen extends StatefulWidget {
 }
 
 class _RoomScreenState extends State<RoomScreen> {
-  int micCount = 12;
+  int micCount = 8;
   String get roomId {
     var hash = 2166136261;
     for (final unit in widget.name.codeUnits) {
@@ -400,7 +400,7 @@ class _RoomScreenState extends State<RoomScreen> {
   void initState() { super.initState(); _loadMicCount(); }
   Future<void> _loadMicCount() async {
     final prefs = await SharedPreferences.getInstance();
-    if (mounted) setState(() => micCount = prefs.getInt('mic_count_\${widget.name}') ?? 12);
+    if (mounted) setState(() => micCount = prefs.getInt('mic_count_\${widget.name}') ?? 8);
   }
   Future<void> _changeMicCount(int count) async {
     if (!widget.isOwner) return;
@@ -613,7 +613,13 @@ class _RoomScreenState extends State<RoomScreen> {
             borderRadius: BorderRadius.circular(22),
           ),
           child: Column(children: [
-            const Text('🐉  ✦  👑  ✦  🐉', style: TextStyle(fontSize: 20)),
+            const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.castle_outlined, color: gold, size: 25),
+              SizedBox(width: 10),
+              Text('🐉  ✦  👑  ✦  🐉', style: TextStyle(fontSize: 20)),
+              SizedBox(width: 10),
+              Icon(Icons.castle_outlined, color: gold, size: 25),
+            ]),
             const SizedBox(height: 8),
             Text(widget.name, textAlign: TextAlign.center,
               style: const TextStyle(color: gold, fontSize: 20, fontWeight: FontWeight.bold)),
@@ -644,7 +650,12 @@ class _RoomScreenState extends State<RoomScreen> {
               InkWell(onTap: widget.isOwner ? _showRoomAdmin : _showRoomInfo, child: const Column(children: [Icon(Icons.music_note, color: gold), SizedBox(height: 5), Text('موسيقى', style: TextStyle(fontSize: 11))])),
               InkWell(onTap: _showRoomGifts, child: const Column(children: [Icon(Icons.card_giftcard, color: gold), SizedBox(height: 5), Text('هدايا', style: TextStyle(fontSize: 11))])),
               InkWell(onTap: _showEmojiPanel, child: const Column(children: [Icon(Icons.emoji_emotions_outlined, color: gold), SizedBox(height: 5), Text('إيموجي', style: TextStyle(fontSize: 11))])),
-              _roomAction(Icons.chat_bubble_outline, 'دردشة'),
+              InkWell(onTap: () => _roomSheet('💬 دردشة المجلس', [
+                ('الرسائل', Icons.chat_bubble_outline, 'الدردشة الجماعية تحتاج خادمًا'),
+                ('الترحيب', Icons.waving_hand_outlined, 'رسائل الترحيب قيد التطوير'),
+                ('القواعد', Icons.rule_outlined, 'قواعد المجلس قيد التطوير'),
+                ('الأعضاء', Icons.people_outline, 'الأعضاء الحقيقيون يحتاجون اتصالًا'),
+              ]), child: const Column(children: [Icon(Icons.chat_bubble_outline, color: gold), SizedBox(height: 5), Text('دردشة', style: TextStyle(fontSize: 11))])),
               InkWell(onTap: widget.isOwner ? _showRoomAdmin : _showRoomInfo, child: Column(children: [const Icon(Icons.shield_outlined, color: gold), const SizedBox(height: 5), Text(widget.isOwner ? 'إدارة' : 'معلومات', style: const TextStyle(fontSize: 11))])),
             ]),
             const SizedBox(height: 10),
