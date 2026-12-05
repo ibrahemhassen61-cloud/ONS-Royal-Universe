@@ -14,6 +14,7 @@ class _OnsDetailedProfileScreenState extends State<OnsDetailedProfileScreen> {
   static const tabs = ['منشورات', 'الملف الشخصي', 'الشرف', 'العلاقة'];
   int selected = 1;
   int albumPage = 0;
+  int selectedHonor = 0;
   Widget _profileChip(String text) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
     decoration: BoxDecoration(color: const Color(0xBB23112F),
@@ -79,7 +80,9 @@ class _OnsDetailedProfileScreenState extends State<OnsDetailedProfileScreen> {
         ]);
       case 2:
         return Column(children: [
-          const Text('الهوية والمكافآت', style: TextStyle(color: gold, fontSize: 15)),
+          const Text('✦ قاعة الشرف الملكية ✦', style: TextStyle(color: gold, fontSize: 17, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Container(height: 100, width: double.infinity, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF45215F), Color(0xFF181024)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: gold)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: const [Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.directions_car_filled_outlined, color: gold, size: 30), Text('مركباتي', style: TextStyle(fontSize: 12))]), Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.emoji_events_outlined, color: gold, size: 30), Text('إنجازاتي', style: TextStyle(fontSize: 12))]), Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.card_giftcard_outlined, color: gold, size: 30), Text('جدار الهدايا', style: TextStyle(fontSize: 12))])])),
           const SizedBox(height: 8),
           Expanded(child: GridView.count(
             physics: const NeverScrollableScrollPhysics(),
@@ -135,20 +138,20 @@ class _OnsDetailedProfileScreenState extends State<OnsDetailedProfileScreen> {
                     blurRadius: 20)]),
                 child: const CircleAvatar(radius: 36,
                   backgroundColor: Color(0xFF291B40),
-                  child: Icon(Icons.person, size: 39, color: gold))),
+                  child: Text('🐉', style: TextStyle(fontSize: 40)))),
               const SizedBox(height: 7),
               const Text('👑 ضيف أُنس', style: TextStyle(
                 fontSize: 19, color: gold, fontWeight: FontWeight.bold)),
               const SizedBox(height: 3),
-              const Text('حساب تجريبي • أضف صورتك بعد تسجيل الدخول',
+              const Text('ID: DEMO • عالم أُنس الملكي',
                 style: TextStyle(fontSize: 10, color: Colors.white70)),
               const SizedBox(height: 8),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                _profileChip('🐉 الفارس'),
+                _profileChip('🐉 رتبة تجريبية'),
                 const SizedBox(width: 7),
-                _profileChip('💎 VIP'),
+                _profileChip('💎 VIP غير مفعّل'),
                 const SizedBox(width: 7),
-                _profileChip('🏆 الشرف'),
+                _profileChip('🏆 شرف'),
               ]),
             ])),
           ])),
