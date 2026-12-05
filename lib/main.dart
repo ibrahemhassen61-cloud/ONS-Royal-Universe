@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'ons_emoji_catalogue.dart';
 import 'ons_family_screen.dart';
+import 'ons_couples_screen.dart';
 import 'sender_appearance_preview.dart';
 import 'ons_appearance_screen.dart';
 import 'ons_store_screen.dart';
@@ -298,6 +299,8 @@ class _HomeScreenState extends State<HomeScreen> {
             MaterialPageRoute<void>(builder: (_) => const OnsProfileVisitorsScreen()))),
           ('العائلات', Icons.groups_outlined, () => Navigator.push(context,
             MaterialPageRoute<void>(builder: (_) => const OnsFamilyScreen()))),
+          ('الكابلز', Icons.favorite_border, () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const OnsCouplesScreen()))),
           ('الألعاب', Icons.sports_esports, () => setState(() => selected = 2)),
           ('المحفظة', Icons.account_balance_wallet_outlined, null),
           ('العائلة', Icons.groups_outlined, null),
