@@ -17,6 +17,10 @@ jobs:
           channel: stable
       - name: Create Android platform
         run: flutter create --platforms=android --project-name ons --org com.ons .
+      - name: Generate cute ONS dragon launcher icon
+        run: |
+          python3 -m pip install --user Pillow
+          python3 tools/generate_ons_icon.py
       - name: Install packages
         run: flutter pub get
       - name: Analyze
