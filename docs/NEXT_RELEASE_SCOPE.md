@@ -41,3 +41,12 @@ Status: product requirements approved; NOT a claim of implemented functionality.
 - Dense but readable gift grids, restrained shadows/glow, consistent spacing and typography, and comfortable tap targets (at least 44–48 logical pixels).
 - Room microphone seats, chat composer, gift controls and overlays must fit without collisions or blocking essential controls.
 - Verify on small Android screens and at larger accessibility text scales before release.
+
+## Room microphone layout and Couples (approved addition)
+- Owner microphone/seat is a separate prominent seat centered at the top of the room.
+- Eight ordinary microphone seats BELOW owner, arranged in two rows of four (4 x 2), not including owner.
+- Advanced rooms: optional Lovers Microphone (مايك العاشقين) directly beside owner's seat, controlled by room owner; hidden when disabled. Its precise participation mechanics are pending product clarification.
+- Couples (الكابلز) relationship progression is a distinct social feature, NOT a fourth global VIP/Noble/Honor rank system.
+- Couples earn romantic cosmetic effects by couple level: subtle hearts at early levels, animated luminous link at intermediate levels, exclusive enhanced links at high levels.
+- When a verified couple occupies adjacent ordinary microphone seats, show their unlocked romantic connecting line/effects without obstructing seats, chat, or room controls.
+- Relationship verification, couple progression, real-time seating synchronization, owner settings and effects across clients require backend integration; local UI can preview these before integration.
