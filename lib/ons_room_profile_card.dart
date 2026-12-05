@@ -77,6 +77,6 @@ class OnsRoomProfileCard {
         OutlinedButton(onPressed: () => Navigator.pop(ctx),
           child: const Text('إغلاق')),
       ]),
-    ))),
+    )),
   );
 }
