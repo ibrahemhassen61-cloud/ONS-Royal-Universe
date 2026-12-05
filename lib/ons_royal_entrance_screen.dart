@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'ons_animated_dragon_frame.dart';
+import 'ons_visual_previews.dart';
 import 'sender_progress.dart';
 
 /// Visual-only entrance showcase. Live member entrance events must come from
@@ -41,6 +42,14 @@ class _OnsRoyalEntranceScreenState extends State<OnsRoyalEntranceScreen>
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
         const Text('معاينة مؤثرات الدخول — ليست دخول عضو حقيقي',
           textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const OnsVisualPreviews()),
+          ),
+          icon: const Icon(Icons.movie_filter_outlined),
+          label: const Text('معاينة العربة وراكب التنين وقلعة التنين'),
+        ),
         const SizedBox(height: 12),
         AnimatedBuilder(animation: controller, builder: (context, _) {
           final t = Curves.easeOutCubic.transform(controller.value);

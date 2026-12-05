@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import 'ons_room_invite.dart';
+import 'ons_visual_previews.dart';
 import 'royal_theme.dart';
 import 'dart:math';
 import 'ons_emoji_catalogue.dart';
@@ -54,17 +58,57 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selected = 0;
   final rooms = ['الصالون الملكي', 'ليالي أُنس', 'مجلس الأصدقاء', 'سهرات النجوم'];
-  final Set<String> ownedRooms = {};
+  final Map<String, String> ownedRooms = {};
+  bool roomsReady = false;
+
   @override
-  void initState() { super.initState(); _loadRooms(); }
+  void initState() {
+    super.initState();
+    _loadRooms();
+  }
+
   Future<void> _loadRooms() async {
     final prefs = await SharedPreferences.getInstance();
+    final saved = <String, String>{
+      for (final name in prefs.getStringList('owned_rooms') ?? <String>[])
+        name: OnsRoomInvite.legacyRoomId(name),
+    };
+    final encoded = prefs.getString('owned_room_ids');
+    if (encoded != null) {
+      try {
+        final data = jsonDecode(encoded);
+        if (data is Map<String, dynamic>) {
+          for (final entry in data.entries) {
+            final id = entry.value;
+            if (id is String && OnsRoomInvite.parse(id) == id) {
+              saved[entry.key] = id;
+            }
+          }
+        }
+      } on FormatException {
+        // Keep legacy rooms usable if restored preferences are damaged.
+      }
+    }
     if (!mounted) return;
-    setState(() { for (final name in prefs.getStringList('owned_rooms') ?? <String>[]) { ownedRooms.add(name); if (!rooms.contains(name)) rooms.add(name); } });
+    setState(() {
+      ownedRooms.addAll(saved);
+      rooms.addAll(saved.keys.where((name) => !rooms.contains(name)));
+      roomsReady = true;
+    });
   }
+
+  void _openRoom({
+    required String name,
+    required String id,
+    required bool isOwner,
+  }) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => RoomScreen(name: name, roomId: id, isOwner: isOwner),
+    ));
+  }
+
   Future<void> _createRoom() async {
-    // Keep the dialog input controller-free: disposing a controller while the
-    // dialog route is still animating out can invalidate active TextField listeners.
+    if (!roomsReady) return;
     String roomName = '';
     final name = await showDialog<String>(
       context: context,
@@ -88,13 +132,73 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
-    if (!mounted) return;
-    if (name == null || name.isEmpty || rooms.contains(name)) return;
+    if (!mounted || name == null || name.isEmpty) return;
+    if (rooms.contains(name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الاسم مستخدم هنا بالفعل. جرّب اسمًا آخر.')),
+      );
+      return;
+    }
+    final id = OnsRoomInvite.generate();
     final prefs = await SharedPreferences.getInstance();
-    ownedRooms.add(name);
-    await prefs.setStringList('owned_rooms', ownedRooms.toList());
+    final updated = {...ownedRooms, name: id};
+    final saved = await prefs.setString('owned_room_ids', jsonEncode(updated));
     if (!mounted) return;
-    setState(() => rooms.add(name));
+    if (!saved) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('لم يتم حفظ المجلس. حاول مرة أخرى.')),
+      );
+      return;
+    }
+    setState(() {
+      ownedRooms[name] = id;
+      rooms.add(name);
+    });
+    _openRoom(name: name, id: id, isOwner: true);
+  }
+
+  Future<void> _joinByCode() async {
+    String input = '';
+    final id = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, update) {
+          final parsed = OnsRoomInvite.parse(input);
+          return AlertDialog(
+            title: const Text('دخول مجلس بدعوة'),
+            content: TextField(
+              autofocus: true,
+              textDirection: TextDirection.ltr,
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: (value) => update(() => input = value),
+              onSubmitted: (_) {
+                if (parsed != null) Navigator.of(dialogContext).pop(parsed);
+              },
+              decoration: const InputDecoration(
+                labelText: 'رمز المجلس',
+                hintText: 'ONS-…',
+                helperText: 'الصق الرمز الذي أرسله لك صاحب المجلس.',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: parsed == null
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(parsed),
+                child: const Text('دخول كضيف'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (!mounted || id == null) return;
+    _openRoom(name: 'مجلس بالدعوة', id: id, isOwner: false);
   }
   Widget _header(String title, String subtitle) => Padding(
     padding: const EdgeInsets.only(bottom: 14, top: 8),
@@ -157,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _header('🔥 الرومات الرائجة', 'الغرف المعروضة تجريبية • ترتيب الترند غير مفعّل'),
       ...rooms.asMap().entries.map((entry) {
         final name = entry.value;
-        final owner = ownedRooms.contains(name);
+        final owner = ownedRooms.containsKey(name);
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
@@ -165,9 +269,11 @@ class _HomeScreenState extends State<HomeScreen> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: gold.withValues(alpha: 0.65))),
           child: ListTile(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) =>
-                RoomScreen(name: name, isOwner: owner))),
+            onTap: () => _openRoom(
+              name: name,
+              id: ownedRooms[name] ?? OnsRoomInvite.legacyRoomId(name),
+              isOwner: owner,
+            ),
             leading: Container(width: 48, height: 48,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [
@@ -185,7 +291,12 @@ class _HomeScreenState extends State<HomeScreen> {
       }),
       const SizedBox(height: 10),
       OutlinedButton.icon(
-        onPressed: _createRoom,
+        onPressed: _joinByCode,
+        icon: const Icon(Icons.key_outlined),
+        label: const Text('دخول مجلس برمز'),
+      ),
+      OutlinedButton.icon(
+        onPressed: roomsReady ? _createRoom : null,
         icon: const Icon(Icons.add_circle_outline),
         label: const Text('إنشاء مجلس جديد'),
       ),
@@ -255,7 +366,13 @@ class _HomeScreenState extends State<HomeScreen> {
         itemBuilder: (_, i) {
           final price = _giftPrice(i);
           return InkWell(
-            onTap: () => showDialog<void>(context: context,
+            onTap: i == 159
+                ? () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const OnsVisualPreviews(
+                      initial: OnsVisualPreview.dragonCastle,
+                    ),
+                  ))
+                : () => showDialog<void>(context: context,
               builder: (ctx) => AlertDialog(
                 title: Text('${giftNames[i % giftNames.length]} ${i + 1}'),
                 content: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -277,10 +394,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 border: Border.all(color: violet.withValues(alpha: 0.65)),
                 borderRadius: BorderRadius.circular(13)),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(giftSymbols[i % giftSymbols.length],
+                Text(i == 159 ? '🐉' : giftSymbols[i % giftSymbols.length],
                   style: const TextStyle(fontSize: 31)),
                 const SizedBox(height: 5),
-                Text('${giftNames[i % giftNames.length]} ${i + 1}',
+                Text(i == 159 ? 'قلعة التنين' : '${giftNames[i % giftNames.length]} ${i + 1}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 10)),
                 const SizedBox(height: 4),
@@ -429,23 +546,44 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class RoomScreen extends StatefulWidget {
   final String name;
+  final String roomId;
   final bool isOwner;
-  const RoomScreen({required this.name, required this.isOwner, super.key});
+  const RoomScreen({
+    required this.name,
+    required this.roomId,
+    required this.isOwner,
+    super.key,
+  });
   @override
   State<RoomScreen> createState() => _RoomScreenState();
 }
 
 class _RoomScreenState extends State<RoomScreen> {
-  int micCount = 8;
+  int micCount = OnsRoomInvite.defaultMicCount;
   int roomLevel = 1;
   bool loverMicOpen = false;
-  String get roomId {
-    var hash = 2166136261;
-    for (final unit in widget.name.codeUnits) {
-      hash = ((hash ^ unit) * 16777619) & 0xffffffff;
+  String get roomId => widget.roomId;
+
+  Future<void> _copyRoomCode() async {
+    try {
+      await Clipboard.setData(ClipboardData(text: OnsRoomInvite.display(roomId)));
+    } on PlatformException {
+      if (!mounted) return;
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('رمز دعوة المجلس'),
+          content: SelectableText(OnsRoomInvite.display(roomId)),
+        ),
+      );
+      return;
     }
-    return 'ons_${hash.toRadixString(16)}';
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('اتنسخ الرمز. ابعته للي تحب تدعوه.')),
+    );
   }
+
   Future<void> _joinVoice() async {
     final prefs = await SharedPreferences.getInstance();
     var userId = prefs.getString('zego_test_user_id');
@@ -454,7 +592,7 @@ class _RoomScreenState extends State<RoomScreen> {
       await prefs.setString('zego_test_user_id', userId);
     }
     if (!mounted) return;
-    final tokenController = TextEditingController();
+    String inputToken = '';
     final token = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -469,12 +607,19 @@ class _RoomScreenState extends State<RoomScreen> {
             Text('Room ID: $roomId', style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 12),
             const Text('لا تدخل AppSign أو ServerSecret هنا.'),
-            TextField(controller: tokenController, decoration: const InputDecoration(labelText: 'Temporary Token'), maxLines: 2),
+            TextField(
+              onChanged: (value) => inputToken = value,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'الرمز الصوتي المؤقت'),
+            ),
           ]),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, tokenController.text.trim()), child: const Text('دخول')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, inputToken.trim()), child: const Text('دخول')),
         ],
       ),
     );
@@ -485,7 +630,7 @@ class _RoomScreenState extends State<RoomScreen> {
         appID: ZegoConfig.appId,
         token: token,
         userID: userId!,
-        userName: 'ONS User',
+        userName: 'ONS_User',
         roomID: roomId,
         config: widget.isOwner
             ? ZegoUIKitPrebuiltLiveAudioRoomConfig.host()
@@ -494,23 +639,51 @@ class _RoomScreenState extends State<RoomScreen> {
     )));
   }
   @override
-  void initState() { super.initState(); _loadMicCount(); }
-  Future<void> _loadMicCount() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (mounted) setState(() { micCount = 8; roomLevel = prefs.getInt('room_level_\${widget.name}') ?? 1; loverMicOpen = prefs.getBool('lover_mic_\${widget.name}') ?? false; });
+  void initState() {
+    super.initState();
+    _loadRoomSettings();
   }
+
+  Future<void> _loadRoomSettings() async {
+    if (!widget.isOwner) return;
+    final prefs = await SharedPreferences.getInstance();
+    final level = prefs.getInt('room_level_$roomId') ??
+        prefs.getInt('room_level_${widget.name}') ??
+        1;
+    final loverEnabled = prefs.getBool('lover_mic_$roomId') ??
+        prefs.getBool('lover_mic_${widget.name}') ??
+        false;
+    if (!mounted) return;
+    setState(() {
+      micCount = OnsRoomInvite.validateMicCount(prefs.getInt('mic_count_$roomId'));
+      roomLevel = level;
+      loverMicOpen = level >= 3 && loverEnabled;
+    });
+  }
+
+  Future<void> _setMicCount(int value) async {
+    if (!widget.isOwner || !OnsRoomInvite.allowedMicCounts.contains(value)) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('mic_count_$roomId', value);
+    if (mounted) setState(() => micCount = value);
+  }
+
   Future<void> _setRoomLevel(int level) async {
     if (!widget.isOwner) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('room_level_${widget.name}', level);
-    if (level < 3) await prefs.setBool('lover_mic_${widget.name}', false);
-    if (mounted) setState(() { roomLevel = level; if (level < 3) loverMicOpen = false; });
+    await prefs.setInt('room_level_$roomId', level);
+    if (level < 3) await prefs.setBool('lover_mic_$roomId', false);
+    if (mounted) setState(() {
+      roomLevel = level;
+      if (level < 3) loverMicOpen = false;
+    });
   }
+
   Future<void> _toggleLoverMic() async {
     if (!widget.isOwner || roomLevel < 3) return;
     final prefs = await SharedPreferences.getInstance();
     final next = !loverMicOpen;
-    await prefs.setBool('lover_mic_${widget.name}', next);
+    await prefs.setBool('lover_mic_$roomId', next);
     if (mounted) setState(() => loverMicOpen = next);
   }
   void _showDragonEntrance() {
@@ -716,15 +889,34 @@ class _RoomScreenState extends State<RoomScreen> {
       appBar: AppBar(
         title: Text(widget.name, style: const TextStyle(color: gold, fontWeight: FontWeight.bold)),
         actions: [
+          if (widget.isOwner) IconButton(
+            key: const Key('copy-room-invite'),
+            onPressed: _copyRoomCode,
+            tooltip: 'نسخ رمز دعوة المجلس',
+            icon: const Icon(Icons.share_outlined, color: gold),
+          ),
           if (widget.isOwner) PopupMenuButton<String>(
             tooltip: 'إعدادات الروم التجريبية',
             icon: const Icon(Icons.settings, color: gold),
             onSelected: (value) {
               if (value == 'lover') { _toggleLoverMic(); return; }
+              if (value.startsWith('mics:')) {
+                final count = int.tryParse(value.substring(5));
+                if (count != null) _setMicCount(count);
+                return;
+              }
               final level = int.tryParse(value);
               if (level != null) _setRoomLevel(level);
             },
             itemBuilder: (_) => [
+              const PopupMenuItem(enabled: false, child: Text('المقاعد • معاينة محلية')),
+              for (final count in OnsRoomInvite.allowedMicCounts)
+                CheckedPopupMenuItem(
+                  value: 'mics:$count',
+                  checked: micCount == count,
+                  child: Text('$count مايكات للضيوف'),
+                ),
+              const PopupMenuDivider(),
               const PopupMenuItem(enabled: false, child: Text('مستوى الروم • معاينة محلية')),
               for (final level in [1, 2, 3, 5, 10])
                 PopupMenuItem(value: '$level', child: Text('مستوى $level')),
@@ -775,19 +967,18 @@ class _RoomScreenState extends State<RoomScreen> {
             ],
           ]),
         ),
-        Text('مستوى الروم $roomLevel • 8 مايكات أساسية',
+        Text('مستوى الروم $roomLevel • $micCount مايكات أساسية',
           style: const TextStyle(fontSize: 11, color: Colors.white70)),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             const Text('🎙️ المقاعد الملكية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const Text('8 مقاعد', style: TextStyle(color: gold)),
+            Text('$micCount مقاعد', style: const TextStyle(color: gold)),
           ])),
         Expanded(child: GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4, mainAxisSpacing: 5, crossAxisSpacing: 6, childAspectRatio: 1.0),
-          itemCount: 8,
+          itemCount: micCount,
           itemBuilder: (_, index) => _micSeat(index),
         )),
         Container(

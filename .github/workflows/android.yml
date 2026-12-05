@@ -1,7 +1,7 @@
 name: Build ONS Android APK
 on:
   push:
-    branches: [main]
+    branches: [main, ons/royal-preview]
   workflow_dispatch:
 jobs:
   android:
@@ -15,6 +15,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.50.2'
       - name: Create Android platform
         run: flutter create --platforms=android --project-name ons --org com.ons .
       - name: Generate cute ONS dragon launcher icon
@@ -31,6 +32,8 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
+      - name: Test
+        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart
       - name: Patch legacy Zego Gradle repositories
         run: |
           find "$HOME/.pub-cache/hosted/pub.dev" -path '*/android/build.gradle' -type f -print0 | xargs -0 -r sed -i 's/jcenter()/mavenCentral()/g'

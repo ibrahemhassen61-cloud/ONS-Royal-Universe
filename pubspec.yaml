@@ -9,5 +9,12 @@ dependencies:
     sdk: flutter
   shared_preferences: ^2.3.2
   zego_uikit_prebuilt_live_audio_room: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
 flutter:
   uses-material-design: true
+  assets:
+    - assets/ons_visuals/entry_001_royal_carriage/preview.webp
+    - assets/ons_visuals/entry_002_dragon_rider/preview.webp
+    - assets/ons_visuals/gift_160_dragon_castle/preview.webp
