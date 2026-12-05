@@ -1,0 +1,35 @@
+# ONS — Next Release Acceptance Scope
+
+Status: product requirements approved; NOT a claim of implemented functionality.
+
+## Navigation and visual language
+- Black, violet and gold royal visual identity; crowned purple dragon mascot.
+- Account dashboard: compact icons, four per row, in the agreed ordering.
+- Royal profile: cover, portrait, frames, name/ID, badges, posts, profile, honor and relationship sections.
+- Royal rooms: microphone layout, room administration, gift tray, chat and emoji controls; overlays must not obstruct microphone seats.
+- Appearance catalogue: frames, entry effects, backgrounds, chat decorations, profile cards, microphone effects.
+- Store, games, trending rooms, and notifications screens.
+
+## Exactly three progression systems
+1. VIP: cumulative verified top-ups.
+2. Noble: purchased membership with diamonds (Knight, Duke, Lord, Emperor, Sultan etc.; exact levels/prices to confirm).
+3. Honor Level (مستوى الشرف): cumulative value of gifts sent. Bronze/Silver/Gold etc. Separate from VIP and Noble. No fourth dragon rank system.
+
+## ONS Store
+- ONE unified متجر أُنس, not multiple confusing stores.
+- 160 general gifts, available to everyone; prices from 100 to 5,000,000 ONS coins.
+- Separate tabs/filters for VIP and Noble exclusive gifts. Exclusive gift count and price points remain to be finalized.
+- Each gift has its own visual and audio treatment. Effects scale with value:
+  * 100–9,999: light
+  * 10,000–19,999: premium
+  * 20,000–29,999: stronger
+  * 30,000–99,999: cinematic
+  * 100,000–999,999: royal multi-stage
+  * 1,000,000–5,000,000: legendary and global announcement
+- For gifts >= 1,000,000 coins: sender, recipient, gift and price appear in non-blocking banners across active rooms and in notifications, with safe queueing and room access checks.
+
+## Delivery boundary
+- Deliver polished, navigable Flutter screens, original asset previews and local interactions first.
+- Authentication, identity, server-side coin balances, purchases, cumulative charging, entitlement checks, honor progression, real gifting, cross-room announcements, real-time occupancy/trending, voice and moderation require secure backend integrations and end-to-end verification.
+- Never represent mocked balances, payments, ownership, user statistics, or cross-room events as live.
+- Build and test APK via GitHub Actions; resolve analyzer/build failures before release.
