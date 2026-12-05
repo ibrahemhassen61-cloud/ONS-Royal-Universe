@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { makeAccountIdRegistry } from '../account-ids.mjs';
+import { isNobleDisplayId } from '../noble-ids.mjs';
 import { makeVipIdRegistry, VIP_ID_DURATION_MS } from '../vip-ids.mjs';
 
 function fixture() {
@@ -46,9 +47,9 @@ test('normal IDs begin at 1500000, admin display IDs at 1, and IDs are stable', 
 test('number pools will not wrap into another range', async () => {
   const db = fixture();
   const allocate = makeAccountIdRegistry(db);
-  db.data.set('onsDisplayIdCounters/public', { nextId: 9_999_999 });
+  db.data.set('onsDisplayIdCounters/public', { nextId: 9_999_998 });
   db.data.set('onsDisplayIdCounters/admin', { nextId: 154 });
-  assert.equal(await allocate('last-member'), '9999999');
+  assert.equal(await allocate('last-member'), '9999998');
   assert.equal(await allocate('last-staff', 'admin'), '154');
   await assert.rejects(allocate('next-member'), /exhausted/);
   await assert.rejects(allocate('next-staff', 'admin'), /exhausted/);
@@ -59,7 +60,10 @@ test('VIP catalogue has exactly 100 distinct seven-digit numbers outside the nor
   const ids = data.flatMap(group => group.ids);
   assert.equal(ids.length, 100);
   assert.equal(new Set(ids).size, 100);
-  for (const id of ids) assert.match(id, /^1[0-4][0-9]{5}$/);
+  for (const id of ids) {
+    assert.match(id, /^1[0-4][0-9]{5}$/);
+    assert.equal(isNobleDisplayId(id), false);
+  }
 });
 
 test('VIP leases require a verified grant, block duplicate assignment, and return to the pool after 30 days', async () => {
@@ -92,4 +96,16 @@ test('VIP leases require a verified grant, block duplicate assignment, and retur
   const reissued = await vip.reserveFromVerifiedGrant(secondUid, number, second);
   assert.equal(reissued.expiresAtMs, now + VIP_ID_DURATION_MS);
   assert.deepEqual(await vip.current(secondUid), reissued);
+});
+
+test('Noble reserves all ten repeated IDs and normal allocation skips them', async () => {
+  const expected = Array.from({ length: 10 }, (_, i) => String(i).repeat(7));
+  const catalogue = JSON.parse(readFileSync(new URL('../noble-ids.json', import.meta.url)));
+  assert.deepEqual(catalogue, expected);
+  const db = fixture();
+  const allocate = makeAccountIdRegistry(db);
+  db.data.set('onsDisplayIdCounters/public', { nextId: 2_222_221 });
+  assert.equal(await allocate('before-noble'), '2222221');
+  assert.equal(await allocate('after-noble'), '2222223');
+  assert.equal(await allocate('admin', 'admin'), '1');
 });

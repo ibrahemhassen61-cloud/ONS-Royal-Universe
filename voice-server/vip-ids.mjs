@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { isNobleDisplayId } from './noble-ids.mjs';
 
 const entries = JSON.parse(readFileSync(new URL('./vip-ids.json', import.meta.url), 'utf8'));
 const values = entries.flatMap(group => group.ids);
 if (values.length !== 100 || new Set(values).size !== 100 ||
-    values.some(id => !/^1[0-4][0-9]{5}$/.test(id))) {
+    values.some(id => !/^1[0-4][0-9]{5}$/.test(id) || isNobleDisplayId(id))) {
   throw new Error('The ONS VIP catalogue must contain 100 unique reserved IDs.');
 }
 const catalogue = new Set(values);

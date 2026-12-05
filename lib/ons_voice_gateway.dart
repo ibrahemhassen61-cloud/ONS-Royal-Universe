@@ -142,7 +142,7 @@ class OnsHttpVoiceGateway implements OnsVoiceGateway, OnsAccountIdSource {
     final expiry = data['vipExpiresAtMs'];
     if (display is! String ||
         base is! String ||
-        !RegExp(r'^[1-9][0-9]{0,6}$').hasMatch(display) ||
+        !RegExp(r'^(?:[1-9][0-9]{0,6}|0000000)$').hasMatch(display) ||
         !RegExp(r'^[1-9][0-9]{0,6}$').hasMatch(base) ||
         (expiry != null && (expiry is! int || expiry <= 0))) {
       throw const OnsVoiceError('invalid_response');

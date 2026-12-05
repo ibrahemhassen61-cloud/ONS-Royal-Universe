@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'ons_noble_policy.dart';
+import 'ons_noble_ids_screen.dart';
 
 class OnsNobleScreen extends StatefulWidget {
   const OnsNobleScreen({super.key});
@@ -17,6 +18,14 @@ class _OnsNobleScreenState extends State<OnsNobleScreen> {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         const Text('نظام النبيل مستقل عن VIP والإهداء. التنانين مرتبطة برتب النبيل.',
           textAlign: TextAlign.center),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const OnsNobleIdsScreen(),
+          )),
+          icon: const Icon(Icons.numbers, color: gold),
+          label: const Text('أرقام النبيل المميزة'),
+        ),
         const SizedBox(height: 12),
         Wrap(spacing: 6, runSpacing: 8, alignment: WrapAlignment.center,
           children: List.generate(OnsNoblePolicy.ranks.length, (i) =>

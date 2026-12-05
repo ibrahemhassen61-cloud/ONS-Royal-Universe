@@ -22,7 +22,11 @@ Future<List<OnsVipIdGroup>> loadOnsVipIds() async {
   final ids = groups.expand((group) => group.ids).toList();
   if (ids.length != 100 ||
       ids.toSet().length != 100 ||
-      ids.any((id) => !RegExp(r'^1[0-4][0-9]{5}$').hasMatch(id))) {
+      ids.any(
+        (id) =>
+            (!RegExp(r'^1[0-4][0-9]{5}$').hasMatch(id) ||
+            id.split('').toSet().length == 1),
+      )) {
     throw const FormatException('Invalid ONS VIP ID catalogue.');
   }
   return groups;

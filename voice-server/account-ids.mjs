@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isNobleDisplayId } from './noble-ids.mjs';
 
 export const ACCOUNT_ID_RANGES = Object.freeze({
   admin: Object.freeze({ first: 1, last: 154 }),
@@ -35,7 +36,10 @@ export function makeAccountIdRegistry(db) {
         return String(existing.displayId);
       }
       const serial = (await tx.get(counter)).data();
-      const next = serial == null ? range.first : serial.nextId;
+      let next = serial == null ? range.first : serial.nextId;
+      while (pool === 'public' && inRange(next, range) && isNobleDisplayId(String(next))) {
+        next++;
+      }
       if (!inRange(next, range)) {
         throw new Error('This ONS ID pool is exhausted or invalid.');
       }
