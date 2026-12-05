@@ -365,6 +365,8 @@ class RoomScreen extends StatefulWidget {
 
 class _RoomScreenState extends State<RoomScreen> {
   int micCount = 8;
+  int roomLevel = 1;
+  bool loverMicOpen = false;
   String get roomId {
     var hash = 2166136261;
     for (final unit in widget.name.codeUnits) {
@@ -423,13 +425,21 @@ class _RoomScreenState extends State<RoomScreen> {
   void initState() { super.initState(); _loadMicCount(); }
   Future<void> _loadMicCount() async {
     final prefs = await SharedPreferences.getInstance();
-    if (mounted) setState(() => micCount = prefs.getInt('mic_count_\${widget.name}') ?? 8);
+    if (mounted) setState(() { micCount = 8; roomLevel = prefs.getInt('room_level_\${widget.name}') ?? 1; loverMicOpen = prefs.getBool('lover_mic_\${widget.name}') ?? false; });
   }
-  Future<void> _changeMicCount(int count) async {
+  Future<void> _setRoomLevel(int level) async {
     if (!widget.isOwner) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('mic_count_\${widget.name}', count);
-    if (mounted) setState(() => micCount = count);
+    await prefs.setInt('room_level_${widget.name}', level);
+    if (level < 3) await prefs.setBool('lover_mic_${widget.name}', false);
+    if (mounted) setState(() { roomLevel = level; if (level < 3) loverMicOpen = false; });
+  }
+  Future<void> _toggleLoverMic() async {
+    if (!widget.isOwner || roomLevel < 3) return;
+    final prefs = await SharedPreferences.getInstance();
+    final next = !loverMicOpen;
+    await prefs.setBool('lover_mic_${widget.name}', next);
+    if (mounted) setState(() => loverMicOpen = next);
   }
   void _showDragonEntrance() {
     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -592,6 +602,24 @@ class _RoomScreenState extends State<RoomScreen> {
     ('بيانات الغرفة', Icons.edit_outlined, 'تعديل البيانات قيد التطوير'),
   ]);
 
+  Widget _royalTopSeat(String symbol, String label, Color color) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 56, height: 56,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: panel,
+          border: Border.all(color: color, width: 2),
+        ),
+        child: Text(symbol, style: const TextStyle(fontSize: 24)),
+      ),
+      const SizedBox(height: 5),
+      Text(label, style: const TextStyle(fontSize: 11)),
+    ],
+  );
+
   Widget _micSeat(int index) => InkWell(
     borderRadius: BorderRadius.circular(18),
     onTap: () => OnsRoomProfileCard.showDemo(context, seat: index + 1),
@@ -616,12 +644,22 @@ class _RoomScreenState extends State<RoomScreen> {
       appBar: AppBar(
         title: Text(widget.name, style: const TextStyle(color: gold, fontWeight: FontWeight.bold)),
         actions: [
-          if (widget.isOwner) PopupMenuButton<int>(
-            tooltip: 'عدد المايكات',
+          if (widget.isOwner) PopupMenuButton<String>(
+            tooltip: 'إعدادات الروم التجريبية',
             icon: const Icon(Icons.settings, color: gold),
-            onSelected: _changeMicCount,
-            itemBuilder: (_) => [4, 6, 8, 12]
-              .map((n) => PopupMenuItem(value: n, child: Text('$n مايكات'))).toList(),
+            onSelected: (value) {
+              if (value == 'lover') { _toggleLoverMic(); return; }
+              final level = int.tryParse(value);
+              if (level != null) _setRoomLevel(level);
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(enabled: false, child: Text('مستوى الروم • معاينة محلية')),
+              for (final level in [1, 2, 3, 5, 10])
+                PopupMenuItem(value: '$level', child: Text('مستوى $level')),
+              PopupMenuItem(value: 'lover', enabled: roomLevel >= 3,
+                child: Text(roomLevel < 3 ? 'مايك العشيق • يفتح عند مستوى 3'
+                  : loverMicOpen ? 'إغلاق مايك العشيق' : 'فتح مايك العشيق')),
+            ],
           ),
         ],
       ),
@@ -651,17 +689,33 @@ class _RoomScreenState extends State<RoomScreen> {
               style: const TextStyle(fontSize: 12, color: Colors.white70)),
           ]),
         ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _royalTopSeat('👑', 'أونر الروم', gold),
+            if (roomLevel >= 3) ...[
+              const SizedBox(width: 24),
+              InkWell(
+                onTap: widget.isOwner ? _toggleLoverMic : null,
+                child: _royalTopSeat(loverMicOpen ? '🎙️' : '🔒',
+                  'مايك العشيق', const Color(0xFFCA86F5)),
+              ),
+            ],
+          ]),
+        ),
+        Text('مستوى الروم $roomLevel • 8 مايكات أساسية',
+          style: const TextStyle(fontSize: 11, color: Colors.white70)),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             const Text('🎙️ المقاعد الملكية', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            Text('$micCount مقعد', style: const TextStyle(color: gold)),
+            const Text('8 مقاعد', style: TextStyle(color: gold)),
           ])),
         Expanded(child: GridView.builder(
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4, mainAxisSpacing: 5, crossAxisSpacing: 6, childAspectRatio: 1.0),
-          itemCount: micCount,
+          itemCount: 8,
           itemBuilder: (_, index) => _micSeat(index),
         )),
         Container(
