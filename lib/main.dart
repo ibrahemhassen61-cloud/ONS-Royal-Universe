@@ -59,9 +59,32 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() { for (final name in prefs.getStringList('owned_rooms') ?? <String>[]) { ownedRooms.add(name); if (!rooms.contains(name)) rooms.add(name); } });
   }
   Future<void> _createRoom() async {
-    final controller = TextEditingController();
-    final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(title: const Text('إنشاء غرفتي'), content: TextField(controller: controller, maxLength: 35, decoration: const InputDecoration(hintText: 'اسم الغرفة')), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('إنشاء'))]));
-    controller.dispose();
+    // Keep the dialog input controller-free: disposing a controller while the
+    // dialog route is still animating out can invalidate active TextField listeners.
+    String roomName = '';
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إنشاء غرفتي'),
+        content: TextField(
+          autofocus: true,
+          maxLength: 35,
+          onChanged: (value) => roomName = value,
+          decoration: const InputDecoration(hintText: 'اسم الغرفة'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(roomName.trim()),
+            child: const Text('إنشاء'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
     if (name == null || name.isEmpty || rooms.contains(name)) return;
     final prefs = await SharedPreferences.getInstance();
     ownedRooms.add(name);
