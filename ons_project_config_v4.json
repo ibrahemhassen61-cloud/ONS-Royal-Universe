@@ -1,0 +1,93 @@
+{
+  "app": {
+    "name": "ONS Royal Universe",
+    "name_ar": "أُنس",
+    "platform": "Android APK",
+    "framework": "Flutter",
+    "theme_colors": [
+      "royal_black",
+      "deep_purple",
+      "gold"
+    ]
+  },
+  "room": {
+    "owner_mic": 1,
+    "base_mics": 8,
+    "base_mics_layout": "2_rows_of_4",
+    "lover_mic": {
+      "enabled_at_room_level": 3,
+      "controlled_by": "owner",
+      "separate_from_couples": true
+    },
+    "couples_mics": {
+      "adjacent_base_mics": 2,
+      "visual_link": true,
+      "unlock_relationship_level": 12
+    },
+    "ban_duration_hours": 1,
+    "room_levels": [
+      1,
+      3,
+      5,
+      7,
+      10
+    ]
+  },
+  "progression_systems": {
+    "vip": {
+      "levels": 6,
+      "basis": "confirmed_recharge",
+      "duration_days": 30
+    },
+    "noble": {
+      "ranks_count": 6,
+      "sample_ranks": [
+        "فارس",
+        "دوق",
+        "لورد",
+        "إمبراطور",
+        "سلطان"
+      ],
+      "top_two_kick_protection": true
+    },
+    "honor": {
+      "independent": true,
+      "basis": "total_gifts_sent"
+    }
+  },
+  "catalog_counts": {
+    "general_gifts": 160,
+    "max_general_gift_price": 5000000,
+    "free_gold_gifts_types_suggested": 4,
+    "frames": 70,
+    "entries": 70,
+    "room_backgrounds_min": 20,
+    "paid_emoji_packs": 7,
+    "free_emoji_packs_options": [
+      2,
+      3
+    ],
+    "family_creation_cost_suggested_diamonds": 1000000
+  },
+  "emoji_sections": [
+    "free",
+    "seasonal",
+    "paid_dragon_01_to_07",
+    "vip_hidden_for_non_vip",
+    "couples_level_12",
+    "best_friend_level_12",
+    "box_level_12",
+    "dice",
+    "roulette"
+  ],
+  "pending_decisions": [
+    "Final VIP thresholds",
+    "6th Noble rank name",
+    "Noble vs separate 200k-60m subscription",
+    "50% cashback scope",
+    "gift currency naming",
+    "fixed 8 vs selectable 4/6/8/12 mics",
+    "emoji counts and prices",
+    "progression formulas"
+  ]
+}
