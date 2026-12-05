@@ -30,6 +30,10 @@ async function fixture(t, { consumeQuota = async () => true, active = true } = {
       return { appId: 42, token: 'test-not-a-real-provider-token', expiresInSeconds: 900 };
     },
     consumeQuota,
+    allocateAccountId: async uid => uid === 'test-owner' ? '1' : '1500000',
+    currentVipId: async uid => uid === 'test-guest'
+        ? { displayId: '1234567', expiresAtMs: 2_700_000_000 }
+        : null,
     randomRoomId: () => roomId,
   });
   const server = createServer(api);
@@ -116,4 +120,21 @@ test('provider token stays bound to one verified identity, room and role', () =>
     assert.equal(entry.payload.privilege[1], 1);
     assert.equal(entry.payload.privilege[2], publish);
   }
+});
+
+test('profile returns the caller base and effective ID with no public write path', async t => {
+  const { post } = await fixture(t);
+  assert.equal((await post('/v1/profile', null)).status, 401);
+  for (const fields of [{ pool: 'admin' }, { displayId: '1' }, { uid: 'test-owner' }]) {
+    assert.equal((await post('/v1/profile', guest, fields)).status, 400);
+  }
+  assert.deepEqual((await post('/v1/profile', guest)).body, {
+    baseDisplayId: '1500000',
+    displayId: '1234567',
+    vipExpiresAtMs: 2_700_000_000,
+  });
+  assert.deepEqual((await post('/v1/profile', owner)).body, {
+    baseDisplayId: '1', displayId: '1', vipExpiresAtMs: null,
+  });
+  assert.equal((await post('/v1/vip-ids/claim', guest, {displayId: '1111111'})).status, 404);
 });

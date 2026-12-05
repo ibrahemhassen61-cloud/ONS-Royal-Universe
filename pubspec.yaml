@@ -17,6 +17,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - voice-server/vip-ids.json
     - assets/ons_visuals/entry_001_royal_carriage/preview.webp
     - assets/ons_visuals/entry_002_dragon_rider/preview.webp
     - assets/ons_visuals/gift_160_dragon_castle/preview.webp

@@ -4,7 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY scripts/install-zego-sdk.mjs ./scripts/
 RUN npm run install:zego
-COPY server.mjs api.mjs issuer.mjs ./
+COPY server.mjs api.mjs issuer.mjs account-ids.mjs vip-ids.mjs vip-ids.json ./
 USER node
 EXPOSE 8080
 CMD ["node", "server.mjs"]

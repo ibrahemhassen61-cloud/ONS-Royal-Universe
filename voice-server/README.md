@@ -24,3 +24,26 @@ This source is not a hosted service. The Android preview still uses its labeled 
 - [Firebase guest sign-in](https://firebase.google.com/docs/auth/flutter/anonymous-auth)
 - [Verify Firebase ID tokens on the server](https://firebase.google.com/docs/auth/admin/verify-id-tokens)
 - [ZEGOCLOUD Flutter room tokens and renewal](https://www.zegocloud.com/docs/uikit/live-audio-room-kit-flutter/advanced-features/use-tokens-for-authentication)
+
+## Optional no-billing host for a private beta
+
+The root `render.yaml` is an opt-in blueprint for a single free Render Docker web service in Singapore, with automatic deployments off. Room records stay in the existing Firestore `asia-east2` database in Hong Kong; the token service would process requests in Singapore. Render is not the real-time audio transport. Do not apply the blueprint until the owner authorizes use of that Render account. Do not attach a payment method or upgrade either provider as part of this preview.
+
+Before the first manual deploy, set the following directly in the host console, never in a repo, issue, or chat:
+
+- `ZEGO_APP_ID` and the rotated `ZEGO_SERVER_SECRET` belonging to the intended voice project, after verifying the provider enforces the room login and publish privilege bits.
+- Mount the dedicated Firebase credential as a Secret File named `firebase-service-account.json`, at Render's `/etc/secrets/` mount. Use only a dedicated least-privilege service identity for this test; never export credentials for a project owner or broad admin account. Prefer keyless workload identity where supported, and revoke a file key promptly after the private test. Do not turn off org security controls to create a key.
+
+Free Render services may sleep. The app performs one on-demand, credential-free health check before an expired Render session, rather than keeping it awake in the background. A green health check only means the process responds; a private two-device voice test still determines readiness.
+
+- [Render Blueprint reference](https://render.com/docs/blueprint-spec)
+- [Render free service limits](https://render.com/docs/free)
+- [Firebase Cloud Run billing requirements](https://firebase.google.com/docs/hosting/cloud-run)
+
+## ONS display numbers
+
+The authenticated profile route `POST /v1/profile` accepts an empty JSON object and returns only the caller's stable display ID. Normal accounts start at **1500000**, seven digits, and increment. Staff display IDs use a separate reserved pool from **1** to **154**; an authorized operator reserves one for an existing identity before that identity requests a normal ID. Under trusted application default credentials, run `node scripts/allocate-admin-id.mjs <firebase-uid>` with the dedicated project's `FIREBASE_PROJECT_ID`. Never paste a UID or an admin credential into a support chat. The command rejects changing a number that was already assigned as public.
+
+Both counters and mappings are server-only Firestore documents updated in a transaction. The display number is neither the Firebase UID nor an administrator role. Administrator privileges would require separately verified authorization. Clearing app storage or switching to a different anonymous Firebase identity does not transfer the number; future account linking must preserve the original UID.
+
+The repository contains 100 VIP display numbers in one catalogue shared with Android. A verified VIP grant can reserve one number for 30 days, atomically, without changing the underlying ONS ID. The number becomes available again after expiry and the profile falls back to the base number. A used grant cannot extend a lease by replaying it. The only public route reads the authenticated user's own effective number. **There is no live purchase or renewal route yet**; it needs a verified VIP entitlement and a server-side wallet transaction producing an auditable grant. The catalogue never asserts live availability.

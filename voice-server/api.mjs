@@ -60,7 +60,7 @@ export function providerUserId(uid) {
   return 'ons_' + createHash('sha256').update(uid).digest('hex').slice(0, 32);
 }
 
-export function makeHttpApi({ verifyIdentity, rooms, issueToken, consumeQuota,
+export function makeHttpApi({ verifyIdentity, rooms, issueToken, consumeQuota, allocateAccountId, currentVipId,
   randomRoomId = () => 'ons_' + randomBytes(8).toString('hex'),
   onError = () => {}, }) {
   return async (req, res) => {
@@ -70,7 +70,8 @@ export function makeHttpApi({ verifyIdentity, rooms, issueToken, consumeQuota,
         return reply(res, 200, { ok: true });
       }
       const join = /^\/v1\/rooms\/([^/]+)\/join$/.exec(path);
-      if (req.method !== 'POST' || (path !== '/v1/rooms' && !join)) {
+      if (req.method !== 'POST' ||
+          (path !== '/v1/rooms' && path !== '/v1/profile' && !join)) {
         throw new HttpError(404, 'not_found');
       }
       const match = USER_TOKEN.exec(req.headers.authorization || '');
@@ -84,6 +85,20 @@ export function makeHttpApi({ verifyIdentity, rooms, issueToken, consumeQuota,
       const uid = identity?.uid;
       if (typeof uid !== 'string' || !uid || uid.length > 128) {
         throw new HttpError(401, 'authentication_required');
+      }
+
+      if (path === '/v1/profile') {
+        const body = await readJson(req);
+        if (Object.keys(body).length) throw new HttpError(400, 'invalid_profile_request');
+        if (!await consumeQuota(uid, 'profile')) throw new HttpError(429, 'rate_limited');
+        // No client-supplied display number, ID pool, account or permissions.
+        const baseDisplayId = await allocateAccountId(uid);
+        const vip = currentVipId ? await currentVipId(uid) : null;
+        return reply(res, 200, {
+          displayId: vip?.displayId ?? baseDisplayId,
+          baseDisplayId,
+          vipExpiresAtMs: vip?.expiresAtMs ?? null,
+        });
       }
 
       if (path === '/v1/rooms') {

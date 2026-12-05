@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ons_vip_ids_screen.dart';
 
 /// Catalogue preview only. Prices and ownership require a verified backend.
 class OnsStoreScreen extends StatefulWidget {
@@ -31,6 +32,13 @@ class _OnsStoreScreenState extends State<OnsStoreScreen> {
         child: Column(children: [
           const Text('معرض المتجر • الشراء بالماسات غير مفعّل حاليًا',
             style: TextStyle(color: Colors.white60, fontSize: 11)),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const OnsVipIdsScreen(),
+            )),
+            icon: const Icon(Icons.diamond_outlined, color: gold),
+            label: const Text('أرقام VIP المميزة'),
+          ),
           const SizedBox(height: 8),
           SizedBox(height: 92, child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(),

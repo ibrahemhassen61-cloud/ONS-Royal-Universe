@@ -8,5 +8,20 @@ service cloud.firestore {
     match /onsVoiceRateLimits/{document=**} {
       allow read, write: if false;
     }
+    match /onsDisplayAccounts/{document=**} {
+      allow read, write: if false;
+    }
+    match /onsDisplayIdCounters/{document=**} {
+      allow read, write: if false;
+    }
+    match /onsVipIdsByNumber/{document=**} {
+      allow read, write: if false;
+    }
+    match /onsVipIdsByAccount/{document=**} {
+      allow read, write: if false;
+    }
+    match /onsVerifiedVipIdGrants/{document=**} {
+      allow read, write: if false;
+    }
   }
 }

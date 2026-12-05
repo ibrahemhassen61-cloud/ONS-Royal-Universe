@@ -1,13 +1,23 @@
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
+import { access } from 'node:fs/promises';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { makeHttpApi } from './api.mjs';
+import { makeAccountIdRegistry } from './account-ids.mjs';
+import { makeVipIdRegistry } from './vip-ids.mjs';
 import { buildVoiceIssuer } from './issuer.mjs';
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
 if (!projectId) throw new Error('Set FIREBASE_PROJECT_ID for the dedicated ONS project.');
+if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+  try {
+    await access(process.env.GOOGLE_APPLICATION_CREDENTIALS);
+  } catch {
+    throw new Error('The configured Firebase credential file is not mounted.');
+  }
+}
 const { default: sdk } = await import('./vendor/zegoServerAssistant.cjs');
 const issueToken = buildVoiceIssuer({
   appId: Number(process.env.ZEGO_APP_ID),
@@ -53,6 +63,8 @@ const http = createServer(makeHttpApi({
   },
   issueToken,
   consumeQuota,
+  allocateAccountId: makeAccountIdRegistry(db),
+  currentVipId: makeVipIdRegistry(db).current,
   onError: () => console.warn('ONS voice operation temporarily failed.'),
 }));
 http.headersTimeout = 10_000;

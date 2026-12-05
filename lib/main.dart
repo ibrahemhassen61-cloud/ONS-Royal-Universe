@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'ons_room_invite.dart';
+import 'ons_account_id.dart';
+import 'ons_vip_ids_screen.dart';
 import 'ons_connected_voice_room.dart';
 import 'ons_voice_configuration.dart';
 import 'ons_voice_gateway.dart';
@@ -75,6 +77,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int selected = 0;
+  Future<OnsAccountId>? _displayIdRequest;
   final rooms = ['الصالون الملكي', 'ليالي أُنس', 'مجلس الأصدقاء', 'سهرات النجوم'];
   final Map<String, String> ownedRooms = {};
   bool roomsReady = false;
@@ -492,14 +495,14 @@ class _HomeScreenState extends State<HomeScreen> {
           gradient: const LinearGradient(colors: [Color(0xFF4B2872), Color(0xFF1B122B)]),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: gold.withValues(alpha: 0.4))),
-        child: const Row(children: [
-          CircleAvatar(radius: 29, backgroundColor: panel,
+        child: Row(children: [
+          const CircleAvatar(radius: 29, backgroundColor: panel,
             child: Icon(Icons.person, color: gold, size: 30)),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('ضيف أُنس', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text('حساب تجريبي • المستوى 1', style: TextStyle(fontSize: 11, color: gold)),
-            Text('الإحصائيات والرصيد بعد تفعيل الحساب',
+            const Text('ضيف أُنس', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            OnsAccountIdLabel(request: _displayIdRequest),
+            const Text('الإحصائيات والرصيد بعد تفعيل الحساب',
               textAlign: TextAlign.right, style: TextStyle(fontSize: 10, color: Colors.white60)),
           ])),
         ]),
@@ -508,13 +511,14 @@ class _HomeScreenState extends State<HomeScreen> {
       Expanded(child: LayoutBuilder(builder: (context, constraints) {
         final items = <(String, IconData, VoidCallback?)>[
           ('الملف الشخصي', Icons.person_outline, () => Navigator.push(context,
-            MaterialPageRoute<void>(builder: (_) => const OnsDetailedProfileScreen()))),
+            MaterialPageRoute<void>(builder: (_) => OnsDetailedProfileScreen(idRequest: _displayIdRequest)))),
           ('المظهر', Icons.auto_awesome, () => Navigator.push(context,
             MaterialPageRoute<void>(builder: (_) => const OnsAppearanceScreen()))),
           ('المتجر', Icons.storefront, () => Navigator.push(context,
             MaterialPageRoute<void>(builder: (_) => const OnsStoreScreen()))),
           ('الهدايا', Icons.card_giftcard, () => setState(() => selected = 1)),
-          ('VIP', Icons.diamond_outlined, null),
+          ('VIP', Icons.diamond_outlined, () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const OnsVipIdsScreen()))),
           ('النبيل', Icons.workspace_premium, () => Navigator.push(context,
             MaterialPageRoute<void>(builder: (_) => const OnsNobleScreen()))),
           ('مستوى الشرف', Icons.military_tech, () => Navigator.push(context,
@@ -578,7 +582,15 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(index: selected, children: [_roomsPage(), _giftsPage(), _gamesPage(), _profilePage()]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected,
-        onDestinationSelected: (value) => setState(() => selected = value),
+        onDestinationSelected: (value) {
+          setState(() {
+            selected = value;
+            final voice = widget.voice;
+            if (value == 3 && voice is OnsAccountIdSource) {
+              _displayIdRequest = (voice as OnsAccountIdSource).getDisplayId();
+            }
+          });
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'المجالس'),
           NavigationDestination(icon: Icon(Icons.card_giftcard_outlined), selectedIcon: Icon(Icons.card_giftcard), label: 'الهدايا'),

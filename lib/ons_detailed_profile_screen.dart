@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'ons_appearance_screen.dart';
+import 'ons_account_id.dart';
 import 'sender_appearance_preview.dart';
 
 /// Detailed profile UI prototype; no fabricated social or purchase data.
 class OnsDetailedProfileScreen extends StatefulWidget {
-  const OnsDetailedProfileScreen({super.key});
+  const OnsDetailedProfileScreen({this.idRequest, super.key});
+  final Future<OnsAccountId>? idRequest;
   @override
   State<OnsDetailedProfileScreen> createState() => _OnsDetailedProfileScreenState();
 }
@@ -143,8 +145,7 @@ class _OnsDetailedProfileScreenState extends State<OnsDetailedProfileScreen> {
               const Text('👑 ضيف أُنس', style: TextStyle(
                 fontSize: 19, color: gold, fontWeight: FontWeight.bold)),
               const SizedBox(height: 3),
-              const Text('ID: DEMO • عالم أُنس الملكي',
-                style: TextStyle(fontSize: 10, color: Colors.white70)),
+              OnsAccountIdLabel(request: widget.idRequest),
               const SizedBox(height: 8),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 _profileChip('🐉 رتبة تجريبية'),

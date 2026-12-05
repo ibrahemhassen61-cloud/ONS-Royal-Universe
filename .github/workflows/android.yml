@@ -1,11 +1,11 @@
 name: Build ONS Android APK
 on:
   push:
-    branches: [main, ons/royal-preview, ons/automatic-voice]
+    branches: [main, ons/royal-preview, ons/automatic-voice, ons/voice-host-preview]
   workflow_dispatch:
 jobs:
   voice-server:
-    if: github.ref == 'refs/heads/ons/automatic-voice'
+    if: github.ref == 'refs/heads/ons/automatic-voice' || github.ref == 'refs/heads/ons/voice-host-preview'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -48,7 +48,7 @@ jobs:
       - name: Analyze
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
       - name: Test
-        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart test/ons_voice_connect_flow_test.dart
+        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart test/ons_voice_connect_flow_test.dart test/ons_voice_warmup_test.dart test/ons_vip_ids_test.dart
       - name: Patch legacy Zego Gradle repositories
         run: |
           find "$HOME/.pub-cache/hosted/pub.dev" -path '*/android/build.gradle' -type f -print0 | xargs -0 -r sed -i 's/jcenter()/mavenCentral()/g'

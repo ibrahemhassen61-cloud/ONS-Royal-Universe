@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'ons_account_id.dart';
 import 'ons_room_invite.dart';
+import 'ons_voice_warmup.dart';
 
 class OnsVoiceError implements Exception {
   const OnsVoiceError(this.code);
@@ -36,7 +38,7 @@ abstract interface class OnsVoiceGateway {
 
 typedef OnsIdToken = Future<String> Function(bool forceRefresh);
 
-class OnsHttpVoiceGateway implements OnsVoiceGateway {
+class OnsHttpVoiceGateway implements OnsVoiceGateway, OnsAccountIdSource {
   OnsHttpVoiceGateway({required Uri endpoint, required this.idToken})
     : _endpoint = endpoint {
     if (endpoint.scheme != 'https' ||
@@ -46,19 +48,53 @@ class OnsHttpVoiceGateway implements OnsVoiceGateway {
         endpoint.hasFragment) {
       throw const OnsVoiceError('bad_configuration');
     }
+    if (endpoint.host.endsWith('.onrender.com')) {
+      _warmup = OnsVoiceWarmup(_checkServerReady);
+    }
   }
 
   final Uri _endpoint;
+  OnsVoiceWarmup? _warmup;
   final OnsIdToken idToken;
   static const _timeout = Duration(seconds: 12);
   static final _id = RegExp(r'^ons_[0-9a-f]{16}$');
   static final _providerUser = RegExp(r'^ons_[a-f0-9]{32}$');
+
+  Future<void> _checkServerReady() async {
+    final client = HttpClient()..connectionTimeout = _timeout;
+    try {
+      final base = _endpoint.pathSegments.where((part) => part.isNotEmpty);
+      final uri = _endpoint.replace(pathSegments: [...base, 'healthz']);
+      final request = await client.getUrl(uri).timeout(_timeout);
+      request.followRedirects = false;
+      final response = await request.close().timeout(
+        const Duration(seconds: 80),
+      );
+      if (response.statusCode != HttpStatus.ok) {
+        throw const OnsVoiceError('voice_service_unavailable');
+      }
+      final bytes = <int>[];
+      await for (final chunk in response.timeout(_timeout)) {
+        if (bytes.length + chunk.length > 4096) {
+          throw const OnsVoiceError('invalid_response');
+        }
+        bytes.addAll(chunk);
+      }
+      final status = jsonDecode(utf8.decode(bytes));
+      if (status is! Map<String, dynamic> || status['ok'] != true) {
+        throw const OnsVoiceError('voice_service_unavailable');
+      }
+    } finally {
+      client.close(force: true);
+    }
+  }
 
   Future<Map<String, dynamic>> _post(
     List<String> path,
     Map<String, Object> body,
     int expected,
   ) async {
+    await _warmup?.ensureReady();
     for (final refreshed in [false, true]) {
       final bearer = await idToken(refreshed).timeout(_timeout);
       final base = _endpoint.pathSegments.where((part) => part.isNotEmpty);
@@ -89,12 +125,29 @@ class OnsHttpVoiceGateway implements OnsVoiceGateway {
           final code = decoded['error'];
           throw OnsVoiceError(code is String ? code : 'connection_failed');
         }
+        _warmup?.noteTraffic();
         return decoded;
       } finally {
         client.close(force: true);
       }
     }
     throw const OnsVoiceError('authentication_required');
+  }
+
+  @override
+  Future<OnsAccountId> getDisplayId() async {
+    final data = await _post(['v1', 'profile'], {}, 200);
+    final display = data['displayId'];
+    final base = data['baseDisplayId'];
+    final expiry = data['vipExpiresAtMs'];
+    if (display is! String ||
+        base is! String ||
+        !RegExp(r'^[1-9][0-9]{0,6}$').hasMatch(display) ||
+        !RegExp(r'^[1-9][0-9]{0,6}$').hasMatch(base) ||
+        (expiry != null && (expiry is! int || expiry <= 0))) {
+      throw const OnsVoiceError('invalid_response');
+    }
+    return OnsAccountId(display, base, expiry as int?);
   }
 
   @override
