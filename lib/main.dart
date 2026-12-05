@@ -32,6 +32,7 @@ class OnsApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: dark,
+        fontFamily: 'Roboto',
         colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark),
         useMaterial3: true,
         appBarTheme: const AppBarTheme(backgroundColor: dark, centerTitle: true),
@@ -103,79 +104,96 @@ class _HomeScreenState extends State<HomeScreen> {
     ]),
   );
 
-  Widget _roomsPage() => ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 90), children: [
-    Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF503079), Color(0xFF24142E), Color(0xFF131020)]),
-        border: Border.all(color: gold.withValues(alpha: 0.45)),
-        borderRadius: BorderRadius.circular(26),
+  Widget _roomsPage() => ListView(
+    padding: const EdgeInsets.fromLTRB(14, 10, 14, 90),
+    children: [
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [
+            Color(0xFF3B145E), Color(0xFF170923)]),
+          border: Border.all(color: gold.withValues(alpha: 0.7)),
+          borderRadius: BorderRadius.circular(20)),
+        child: Row(children: [
+          Container(width: 44, height: 44,
+            decoration: BoxDecoration(shape: BoxShape.circle,
+              gradient: const LinearGradient(colors: [
+                Color(0xFFFFE082), Color(0xFFFFB300), Color(0xFF8C5800)])),
+            child: const Icon(Icons.person, color: Color(0xFF1A082E))),
+          const SizedBox(width: 10),
+          const Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('ضيف أُنس', style: TextStyle(
+                fontSize: 15, fontWeight: FontWeight.bold)),
+              Text('حساب تجريبي', style: TextStyle(
+                color: gold, fontSize: 11)),
+            ])),
+          const Icon(Icons.diamond_outlined, color: Color(0xFFE040FB)),
+          const SizedBox(width: 5),
+          const Text('الرصيد غير متاح', style: TextStyle(
+            fontSize: 11, color: gold)),
+        ]),
       ),
-      child: const Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text('✦ ONS ROYAL UNIVERSE ✦', style: TextStyle(color: gold, fontSize: 12, letterSpacing: 2)),
-        SizedBox(height: 12),
-        Text('أهلاً بيك في عالم أُنس 👑', textAlign: TextAlign.right, style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
-        SizedBox(height: 8),
-        Text('مجالس راقية، أصحاب جدد، وليالي مميزة', textAlign: TextAlign.right, style: TextStyle(color: Colors.white70)),
-      ]),
-    ),
-    const SizedBox(height: 18),
-    Row(children: [
-      Expanded(child: _stat('👑', '٦ رتب', 'ملكية')),
-      const SizedBox(width: 8),
-      Expanded(child: _stat('🎙️', '٨ مايكات', 'أساسية')),
-      const SizedBox(width: 8),
-      Expanded(child: _stat('🎁', 'هدايا', 'ملكية')),
-    ]),
-    Card(child: ListTile(
-      leading: const Text('🐉', style: TextStyle(fontSize: 28)),
-      title: const Text('النبيل • الرتب الملكية', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
-      subtitle: const Text('6 رتب • 18 ميزة • الاشتراكات والأسعار لم تُفعّل بعد'),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => const OnsNobleScreen())),
-    )),
-    Card(child: ListTile(
-      leading: const Text('🏅', style: TextStyle(fontSize: 28)),
-      title: const Text('مستويات الإهداء الدائمة', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
-      subtitle: const Text('مستوى الشرف يرتفع بقيمة الهدايا المُرسلة'),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => const SenderAppearancePreview())),
-    )),
-    const SizedBox(height: 10),
-    _header('🔥 مجالس أُنس', 'اكتشف الغرف أو أنشئ مجلسك الخاص'),
-    ...rooms.asMap().entries.map((entry) {
-      final name = entry.value;
-      final owner = ownedRooms.contains(name);
-      final symbols = ['👑', '🌙', '✨', '💜', '🎤'];
-      return Card(
-        margin: const EdgeInsets.only(bottom: 11),
-        child: InkWell(
+      const SizedBox(height: 14),
+      Container(
+        width: double.infinity, padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [
+            Color(0xFF4A1678), Color(0xFF210C3D)]),
           borderRadius: BorderRadius.circular(20),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => RoomScreen(name: name, isOwner: owner),
-          )),
-          child: Padding(padding: const EdgeInsets.all(15), child: Row(children: [
-            const Icon(Icons.arrow_back_ios_new, color: gold, size: 17),
-            const Spacer(),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 5),
-              Text(owner ? 'مجلسك الخاص • إدارة المقاعد' : 'مجلس استعراضي • اختبار الصوت متاح',
-                style: const TextStyle(fontSize: 11, color: Colors.white60)),
-            ]),
-            const SizedBox(width: 14),
-            Container(width: 56, height: 56, alignment: Alignment.center,
-              decoration: BoxDecoration(color: violet.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(17)),
-              child: Text(symbols[entry.key % symbols.length], style: const TextStyle(fontSize: 27))),
-          ])),
-        ),
-      );
-    }),
-    const Text('الغرف المعروضة محليًا للتجربة؛ ترتيب الترند الفعلي يحتاج خادمًا لحساب الحضور.',
-      textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white54)),
-  ]);
+          border: Border.all(color: gold.withValues(alpha: 0.7)),
+          boxShadow: [BoxShadow(color: violet.withValues(alpha: 0.25),
+            blurRadius: 16)]),
+        child: const Column(children: [
+          Icon(Icons.auto_awesome, color: gold, size: 27),
+          SizedBox(height: 6),
+          Text('فعاليات أُنس الملكية', style: TextStyle(
+            fontSize: 20, fontWeight: FontWeight.bold, color: gold)),
+          SizedBox(height: 5),
+          Text('مسابقات وجوائز داخل المجالس الصوتية • قريبًا',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: Colors.white70)),
+        ]),
+      ),
+      const SizedBox(height: 18),
+      _header('🔥 الرومات الرائجة', 'الغرف المعروضة تجريبية • ترتيب الترند غير مفعّل'),
+      ...rooms.asMap().entries.map((entry) {
+        final name = entry.value;
+        final owner = ownedRooms.contains(name);
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [
+              Color(0xFF34124E), Color(0xFF160A27)]),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: gold.withValues(alpha: 0.5))),
+          child: ListTile(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) =>
+                RoomScreen(name: name, isOwner: owner))),
+            leading: Container(width: 48, height: 48,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [
+                  Color(0xFF6A1B9A), Color(0xFF270848)]),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: gold)),
+              child: const Icon(Icons.graphic_eq, color: gold)),
+            title: Text(name, style: const TextStyle(
+              fontSize: 15, fontWeight: FontWeight.bold)),
+            subtitle: Text(owner ? 'مجلسك • إدارة الغرفة' : 'مجلس تجريبي',
+              style: const TextStyle(fontSize: 11, color: gold)),
+            trailing: const Icon(Icons.chevron_left, color: gold),
+          ),
+        );
+      }),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: _createRoom,
+        icon: const Icon(Icons.add_circle_outline),
+        label: const Text('إنشاء مجلس جديد'),
+      ),
+    ],
+  );
 
   Widget _stat(String icon, String number, String label) => Container(
     padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 4),
