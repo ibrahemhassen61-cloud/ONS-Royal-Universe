@@ -33,3 +33,11 @@ Status: product requirements approved; NOT a claim of implemented functionality.
 - Authentication, identity, server-side coin balances, purchases, cumulative charging, entitlement checks, honor progression, real gifting, cross-room announcements, real-time occupancy/trending, voice and moderation require secure backend integrations and end-to-end verification.
 - Never represent mocked balances, payments, ownership, user statistics, or cross-room events as live.
 - Build and test APK via GitHub Actions; resolve analyzer/build failures before release.
+
+## Compact mobile-first UI — mandatory
+- Use the user's previously approved reference layout and ordering; do not substitute oversized cards or icons.
+- Keep icon sizes around 20–24 logical pixels in account navigation, with four compact items per row.
+- Design for a single phone viewport: prioritize the most important actions and content above the fold, avoid unnecessary vertical scrolling; allow scrolling when accessibility or content length requires it.
+- Dense but readable gift grids, restrained shadows/glow, consistent spacing and typography, and comfortable tap targets (at least 44–48 logical pixels).
+- Room microphone seats, chat composer, gift controls and overlays must fit without collisions or blocking essential controls.
+- Verify on small Android screens and at larger accessibility text scales before release.
