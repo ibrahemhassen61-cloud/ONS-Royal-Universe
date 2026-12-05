@@ -1,9 +1,21 @@
 name: Build ONS Android APK
 on:
   push:
-    branches: [main, ons/royal-preview]
+    branches: [main, ons/royal-preview, ons/automatic-voice]
   workflow_dispatch:
 jobs:
+  voice-server:
+    if: github.ref == 'refs/heads/ons/automatic-voice'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: voice-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
   android:
     runs-on: ubuntu-latest
     steps:
@@ -17,7 +29,9 @@ jobs:
           channel: stable
           flutter-version: '3.50.2'
       - name: Create Android platform
-        run: flutter create --platforms=android --project-name ons --org com.ons .
+        run: |
+          flutter create --platforms=android --project-name ons --org com.ons .
+          python3 tools/configure_android_voice.py
       - name: Generate cute ONS dragon launcher icon
         run: |
           python3 -m pip install --user Pillow
@@ -33,7 +47,7 @@ jobs:
       - name: Analyze
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
       - name: Test
-        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart
+        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart test/ons_voice_connect_flow_test.dart
       - name: Patch legacy Zego Gradle repositories
         run: |
           find "$HOME/.pub-cache/hosted/pub.dev" -path '*/android/build.gradle' -type f -print0 | xargs -0 -r sed -i 's/jcenter()/mavenCentral()/g'
@@ -66,7 +80,19 @@ jobs:
           print(f'Updated compile SDK in {count} plugin Gradle files')
           PY
       - name: Build APK
-        run: flutter build apk --debug
+        env:
+          ONS_VOICE_ENDPOINT: ${{ vars.ONS_VOICE_ENDPOINT }}
+          ONS_FIREBASE_API_KEY: ${{ vars.ONS_FIREBASE_API_KEY }}
+          ONS_FIREBASE_APP_ID: ${{ vars.ONS_FIREBASE_APP_ID }}
+          ONS_FIREBASE_SENDER_ID: ${{ vars.ONS_FIREBASE_SENDER_ID }}
+          ONS_FIREBASE_PROJECT_ID: ${{ vars.ONS_FIREBASE_PROJECT_ID }}
+        run: |
+          flutter build apk --debug \
+            --dart-define=ONS_VOICE_ENDPOINT="$ONS_VOICE_ENDPOINT" \
+            --dart-define=ONS_FIREBASE_API_KEY="$ONS_FIREBASE_API_KEY" \
+            --dart-define=ONS_FIREBASE_APP_ID="$ONS_FIREBASE_APP_ID" \
+            --dart-define=ONS_FIREBASE_SENDER_ID="$ONS_FIREBASE_SENDER_ID" \
+            --dart-define=ONS_FIREBASE_PROJECT_ID="$ONS_FIREBASE_PROJECT_ID"
       - uses: actions/upload-artifact@v4
         with:
           name: ONS-Android-APK

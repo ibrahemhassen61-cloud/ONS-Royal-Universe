@@ -1,6 +1,10 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'ons_room_invite.dart';
+import 'ons_connected_voice_room.dart';
+import 'ons_voice_configuration.dart';
+import 'ons_voice_gateway.dart';
 import 'ons_visual_previews.dart';
 import 'royal_theme.dart';
 import 'dart:math';
@@ -20,7 +24,15 @@ import 'config/zego_config.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void main() => runApp(const OnsApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    final voice = OnsVoiceConfiguration.fromDefines()?.gateway();
+    runApp(OnsApp(voice: voice, voiceSetupFailed: voice == null && !kDebugMode));
+  } on OnsVoiceError {
+    runApp(const OnsApp(voiceSetupFailed: true));
+  }
+}
 
 const gold = RoyalTheme.goldLight;
 const dark = RoyalTheme.bgDark;
@@ -28,7 +40,10 @@ const panel = Color(0xFF1C1030);
 const violet = RoyalTheme.purpleGlow;
 
 class OnsApp extends StatelessWidget {
-  const OnsApp({super.key});
+  const OnsApp({this.voice, this.voiceSetupFailed = false, super.key});
+
+  final OnsVoiceGateway? voice;
+  final bool voiceSetupFailed;
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -44,13 +59,16 @@ class OnsApp extends StatelessWidget {
         cardTheme: CardThemeData(color: panel, shape: RoundedRectangleBorder(side: BorderSide(color: violet.withValues(alpha: 0.45)), borderRadius: BorderRadius.circular(16))),
         navigationBarTheme: NavigationBarThemeData(backgroundColor: const Color(0xFF171020), indicatorColor: violet.withValues(alpha: 0.38), height: 62, labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11))),
       ),
-      home: const HomeScreen(),
+      home: HomeScreen(voice: voice, voiceSetupFailed: voiceSetupFailed),
     );
   }
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({this.voice, this.voiceSetupFailed = false, super.key});
+
+  final OnsVoiceGateway? voice;
+  final bool voiceSetupFailed;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -60,20 +78,26 @@ class _HomeScreenState extends State<HomeScreen> {
   final rooms = ['الصالون الملكي', 'ليالي أُنس', 'مجلس الأصدقاء', 'سهرات النجوم'];
   final Map<String, String> ownedRooms = {};
   bool roomsReady = false;
+  bool creatingRoom = false;
+  String get _roomPreferencesKey =>
+      widget.voice == null ? 'owned_room_ids' : 'owned_online_room_ids';
 
   @override
   void initState() {
     super.initState();
+    if (widget.voice != null || widget.voiceSetupFailed) rooms.clear();
     _loadRooms();
   }
 
   Future<void> _loadRooms() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = <String, String>{
-      for (final name in prefs.getStringList('owned_rooms') ?? <String>[])
-        name: OnsRoomInvite.legacyRoomId(name),
+      if (widget.voice == null && !widget.voiceSetupFailed)
+        for (final name in prefs.getStringList('owned_rooms') ?? <String>[])
+          name: OnsRoomInvite.legacyRoomId(name),
     };
-    final encoded = prefs.getString('owned_room_ids');
+    final encoded =
+        widget.voiceSetupFailed ? null : prefs.getString(_roomPreferencesKey);
     if (encoded != null) {
       try {
         final data = jsonDecode(encoded);
@@ -103,12 +127,18 @@ class _HomeScreenState extends State<HomeScreen> {
     required bool isOwner,
   }) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => RoomScreen(name: name, roomId: id, isOwner: isOwner),
+      builder: (_) => RoomScreen(
+        name: name,
+        roomId: id,
+        isOwner: isOwner,
+        voice: widget.voice,
+        voiceSetupFailed: widget.voiceSetupFailed,
+      ),
     ));
   }
 
   Future<void> _createRoom() async {
-    if (!roomsReady) return;
+    if (!roomsReady || creatingRoom || widget.voiceSetupFailed) return;
     String roomName = '';
     final name = await showDialog<String>(
       context: context,
@@ -139,22 +169,31 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       return;
     }
-    final id = OnsRoomInvite.generate();
-    final prefs = await SharedPreferences.getInstance();
-    final updated = {...ownedRooms, name: id};
-    final saved = await prefs.setString('owned_room_ids', jsonEncode(updated));
-    if (!mounted) return;
-    if (!saved) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('لم يتم حفظ المجلس. حاول مرة أخرى.')),
-      );
-      return;
+    setState(() => creatingRoom = true);
+    try {
+      final gateway = widget.voice;
+      final room = gateway == null
+          ? OnsRemoteRoom(OnsRoomInvite.generate(), name)
+          : await gateway.createRoom(name);
+      final prefs = await SharedPreferences.getInstance();
+      final updated = {...ownedRooms, room.name: room.id};
+      final saved = await prefs.setString(_roomPreferencesKey, jsonEncode(updated));
+      if (!mounted) return;
+      setState(() {
+        ownedRooms[room.name] = room.id;
+        if (!rooms.contains(room.name)) rooms.add(room.name);
+      });
+      if (!saved) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('المجلس جاهز، لكن لم يُحفظ على الجهاز. احتفظ برمز دعوته.'),
+        ));
+      }
+      _openRoom(name: room.name, id: room.id, isOwner: true);
+    } catch (error) {
+      if (mounted) _voiceProblem(context, error);
+    } finally {
+      if (mounted) setState(() => creatingRoom = false);
     }
-    setState(() {
-      ownedRooms[name] = id;
-      rooms.add(name);
-    });
-    _openRoom(name: name, id: id, isOwner: true);
   }
 
   Future<void> _joinByCode() async {
@@ -258,7 +297,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ]),
       ),
       const SizedBox(height: 18),
-      _header('🔥 الرومات الرائجة', 'الغرف المعروضة تجريبية • ترتيب الترند غير مفعّل'),
+      if (widget.voiceSetupFailed)
+        const Text('إعداد خدمة الصوت غير مكتمل. لا يمكن فتح مجلس متصل الآن.',
+          textAlign: TextAlign.center, style: TextStyle(color: Colors.amber)),
+      _header('🔥 الرومات الرائجة', widget.voice == null
+          ? 'الغرف المعروضة تجريبية • ترتيب الترند غير مفعّل'
+          : 'مجالسك المحفوظة على جهازك • ترتيب الترند غير مفعّل'),
       ...rooms.asMap().entries.map((entry) {
         final name = entry.value;
         final owner = ownedRooms.containsKey(name);
@@ -291,12 +335,14 @@ class _HomeScreenState extends State<HomeScreen> {
       }),
       const SizedBox(height: 10),
       OutlinedButton.icon(
-        onPressed: _joinByCode,
+        onPressed: widget.voiceSetupFailed ? null : _joinByCode,
         icon: const Icon(Icons.key_outlined),
         label: const Text('دخول مجلس برمز'),
       ),
       OutlinedButton.icon(
-        onPressed: roomsReady ? _createRoom : null,
+        onPressed: roomsReady && !creatingRoom && !widget.voiceSetupFailed
+            ? _createRoom
+            : null,
         icon: const Icon(Icons.add_circle_outline),
         label: const Text('إنشاء مجلس جديد'),
       ),
@@ -544,14 +590,30 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+void _voiceProblem(BuildContext context, Object error) {
+  final code = error is OnsVoiceError ? error.code : '';
+  final message = switch (code) {
+    'authentication_required' => 'تعذّر تسجيل الدخول للمجلس. جرّب مرة أخرى.',
+    'room_unavailable' => 'المجلس غير متاح. تأكد من رمز الدعوة.',
+    'invalid_room_name' => 'اسم المجلس غير صالح. جرّب اسمًا أقصر.',
+    'rate_limited' => 'محاولات كتير. استنى شوية وحاول تاني.',
+    _ => 'تعذّر الاتصال بخدمة الصوت. جرّب مرة أخرى.',
+  };
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
 class RoomScreen extends StatefulWidget {
   final String name;
   final String roomId;
   final bool isOwner;
+  final OnsVoiceGateway? voice;
+  final bool voiceSetupFailed;
   const RoomScreen({
     required this.name,
     required this.roomId,
     required this.isOwner,
+    this.voice,
+    this.voiceSetupFailed = false,
     super.key,
   });
   @override
@@ -584,7 +646,30 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
+  bool joiningVoice = false;
+
   Future<void> _joinVoice() async {
+    if (joiningVoice || widget.voiceSetupFailed) return;
+    setState(() => joiningVoice = true);
+    try {
+      final gateway = widget.voice;
+      if (gateway == null) {
+        await _joinManualPreviewVoice();
+      } else {
+        final grant = await gateway.joinRoom(roomId);
+        if (!mounted) return;
+        await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+          builder: (_) => OnsConnectedVoiceRoom(grant: grant, gateway: gateway),
+        ));
+      }
+    } catch (error) {
+      if (mounted) _voiceProblem(context, error);
+    } finally {
+      if (mounted) setState(() => joiningVoice = false);
+    }
+  }
+
+  Future<void> _joinManualPreviewVoice() async {
     final prefs = await SharedPreferences.getInstance();
     var userId = prefs.getString('zego_test_user_id');
     if (userId == null || userId.isEmpty) {
@@ -1003,13 +1088,18 @@ class _RoomScreenState extends State<RoomScreen> {
               icon: const Icon(Icons.auto_awesome), label: const Text('معاينة دخوليات وإطارات التنانين')),
             const SizedBox(height: 12),
             SizedBox(width: double.infinity, child: FilledButton.icon(
-              onPressed: _joinVoice,
+              onPressed: joiningVoice || widget.voiceSetupFailed ? null : _joinVoice,
               icon: const Icon(Icons.headset_mic),
-              label: const Text('دخول تجربة الصوت المباشر'),
+              label: Text(joiningVoice ? 'لحظة… بنوصّلك بالمجلس'
+                  : widget.voice != null ? 'دخول بالصوت' : 'دخول تجربة الصوت المباشر'),
             )),
             const SizedBox(height: 8),
-            const Text('المقاعد والواجهة عرض محلي؛ الاتصال الفعلي يحتاج Token صالحًا.',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white60)),
+            Text(widget.voice != null
+                  ? 'دخول تلقائي • صاحب المجلس يتحدث والضيف يستمع في هذه الدفعة.'
+                  : 'معاينة فقط • تجربة الصوت تحتاج رمزًا مؤقتًا يدويًا.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 11, color: Colors.white60)),
+
           ]),
         ),
       ])),
