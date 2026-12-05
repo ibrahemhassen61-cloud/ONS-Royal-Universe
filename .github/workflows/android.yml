@@ -1,7 +1,7 @@
 name: Build ONS Android APK
 on:
   push:
-    branches: [main, ons/royal-preview, ons/automatic-voice, ons/voice-host-preview]
+    branches: [main, ons/royal-preview, ons/automatic-voice, ons/voice-host-preview, ons/royal-interface-preview]
   workflow_dispatch:
 jobs:
   voice-server:
@@ -48,7 +48,7 @@ jobs:
       - name: Analyze
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
       - name: Test
-        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart test/ons_voice_connect_flow_test.dart test/ons_voice_warmup_test.dart test/ons_vip_ids_test.dart
+        run: flutter test test/ons_room_invite_test.dart test/ons_room_invite_flow_test.dart test/ons_voice_connect_flow_test.dart test/ons_voice_warmup_test.dart test/ons_vip_ids_test.dart test/ons_royal_trend_test.dart test/ons_royal_gifts_test.dart test/ons_royal_room_chrome_test.dart test/ons_royal_admin_preview_test.dart
       - name: Patch legacy Zego Gradle repositories
         run: |
           find "$HOME/.pub-cache/hosted/pub.dev" -path '*/android/build.gradle' -type f -print0 | xargs -0 -r sed -i 's/jcenter()/mavenCentral()/g'
@@ -82,11 +82,11 @@ jobs:
           PY
       - name: Build APK
         env:
-          ONS_VOICE_ENDPOINT: ${{ vars.ONS_VOICE_ENDPOINT }}
-          ONS_FIREBASE_API_KEY: ${{ vars.ONS_FIREBASE_API_KEY }}
-          ONS_FIREBASE_APP_ID: ${{ vars.ONS_FIREBASE_APP_ID }}
-          ONS_FIREBASE_SENDER_ID: ${{ vars.ONS_FIREBASE_SENDER_ID }}
-          ONS_FIREBASE_PROJECT_ID: ${{ vars.ONS_FIREBASE_PROJECT_ID }}
+          ONS_VOICE_ENDPOINT: ${{ github.ref != 'refs/heads/ons/royal-interface-preview' && vars.ONS_VOICE_ENDPOINT || '' }}
+          ONS_FIREBASE_API_KEY: ${{ github.ref != 'refs/heads/ons/royal-interface-preview' && vars.ONS_FIREBASE_API_KEY || '' }}
+          ONS_FIREBASE_APP_ID: ${{ github.ref != 'refs/heads/ons/royal-interface-preview' && vars.ONS_FIREBASE_APP_ID || '' }}
+          ONS_FIREBASE_SENDER_ID: ${{ github.ref != 'refs/heads/ons/royal-interface-preview' && vars.ONS_FIREBASE_SENDER_ID || '' }}
+          ONS_FIREBASE_PROJECT_ID: ${{ github.ref != 'refs/heads/ons/royal-interface-preview' && vars.ONS_FIREBASE_PROJECT_ID || '' }}
         run: |
           flutter build apk --debug \
             --dart-define=ONS_VOICE_ENDPOINT="$ONS_VOICE_ENDPOINT" \
