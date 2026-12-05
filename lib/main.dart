@@ -278,12 +278,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ('الإعدادات', Icons.settings_outlined, null),
         ];
         return GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
+          physics: const AlwaysScrollableScrollPhysics(),
           itemCount: items.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
             mainAxisSpacing: 6, crossAxisSpacing: 6,
-            mainAxisExtent: (constraints.maxHeight - 12) / 3),
+            mainAxisExtent: 82),
           itemBuilder: (_, i) => InkWell(
             onTap: items[i].$3 ?? () => ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('${items[i].$1} قيد التطوير'))),
@@ -293,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: panel, borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: gold.withValues(alpha: 0.22))),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(items[i].$2, color: gold, size: 25),
+                Icon(items[i].$2, color: gold, size: 23),
                 const SizedBox(height: 5),
                 Text(items[i].$1, maxLines: 1, textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 11)),
