@@ -676,6 +676,7 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _roomAction(IconData icon, String label) => InkWell(
     onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('$label: الواجهة جاهزة، والوظيفة الفعلية قيد التطوير'))),
