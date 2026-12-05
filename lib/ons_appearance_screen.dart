@@ -74,14 +74,15 @@ class _OnsAppearanceScreenState extends State<OnsAppearanceScreen> {
           const Text('كل مظاهرك في مكان واحد: مستويات الإهداء الدائمة، VIP، النبيل والمتجر.',
             textAlign: TextAlign.center),
           const SizedBox(height: 14),
-          Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center,
-            children: List.generate(sections.length, (i) => ChoiceChip(
+          SizedBox(height: 48, child: ListView(scrollDirection: Axis.horizontal, children: List.generate(sections.length, (i) => Padding(padding: const EdgeInsets.only(right: 7), child: ChoiceChip(
               avatar: Icon(sections[i].$2, size: 18),
               label: Text(sections[i].$1),
               selected: section == i,
               onSelected: (_) => setState(() => section = i),
-            ))),
-          const SizedBox(height: 16),
+            ))))),
+          const SizedBox(height: 10),
+          const Text('مظاهري • المعاينة لا تعني امتلاك العنصر', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFD5B36A), fontSize: 12)),
+          const SizedBox(height: 8),
           Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(children: [
             Text('معاينة: ${sections[section].$1}',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
