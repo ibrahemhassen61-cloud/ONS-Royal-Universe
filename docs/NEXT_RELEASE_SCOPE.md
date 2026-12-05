@@ -45,8 +45,16 @@ Status: product requirements approved; NOT a claim of implemented functionality.
 ## Room microphone layout and Couples (approved addition)
 - Owner microphone/seat is a separate prominent seat centered at the top of the room.
 - Eight ordinary microphone seats BELOW owner, arranged in two rows of four (4 x 2), not including owner.
-- Advanced rooms: optional Lovers Microphone (مايك العاشقين) directly beside owner's seat, controlled by room owner; hidden when disabled. Its precise participation mechanics are pending product clarification.
+- Advanced rooms: optional host/presenter microphone (مايك المضيف) directly beside owner's seat, controlled by room owner; owner opens it for a presenter or invited guest during a segment and closes it afterward. Hidden when disabled; NOT a couples seat.
 - Couples (الكابلز) relationship progression is a distinct social feature, NOT a fourth global VIP/Noble/Honor rank system.
 - Couples earn romantic cosmetic effects by couple level: subtle hearts at early levels, animated luminous link at intermediate levels, exclusive enhanced links at high levels.
 - When a verified couple occupies adjacent ordinary microphone seats, show their unlocked romantic connecting line/effects without obstructing seats, chat, or room controls.
 - Relationship verification, couple progression, real-time seating synchronization, owner settings and effects across clients require backend integration; local UI can preview these before integration.
+
+## Advanced rooms and family stewardship — approved direction
+- Advanced rooms (الرومات المتقدمة) are persistent family-associated rooms, not a decorative family badge.
+- Each family initially has one advanced room; eligibility/activation rules must be validated when backend is designed.
+- Family owner controls assignment: retain the advanced room or delegate its management to another family member. The room remains associated with the family when management changes.
+- Additional advanced room capacity unlocks at a higher family progression milestone (user gave family level 10 as an example), allowing two advanced rooms; exact threshold remains to be agreed.
+- Display progression as named stages/tiers, not a cluttered list of numeric levels 1–10; stage names and unlock requirements to be agreed.
+- Family ownership, role delegation, persistent rooms, eligibility and capacity enforcement require authenticated server-side data and permissions.
