@@ -21,6 +21,12 @@ jobs:
         run: |
           python3 -m pip install --user Pillow
           python3 tools/generate_ons_icon.py
+      - name: Apply approved 3D ONS dragon icon when provided
+        run: |
+          if [ -f ONS_3D_Dragon_Icon.zip ]; then
+            unzip -o ONS_3D_Dragon_Icon.zip -d .
+            echo 'Approved 3D ONS icon installed'
+          fi
       - name: Install packages
         run: flutter pub get
       - name: Analyze
