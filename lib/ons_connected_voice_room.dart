@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
 
@@ -94,7 +96,12 @@ class _OnsConnectedVoiceRoomState extends State<OnsConnectedVoiceRoom> {
           roomID: grant.room.id,
           config: config,
           events: ZegoUIKitPrebuiltLiveAudioRoomEvents(
-            room: ZegoLiveAudioRoomRoomEvents(onTokenExpired: (_) => _renew()),
+            room: ZegoLiveAudioRoomRoomEvents(
+              onTokenExpired: (_) {
+                unawaited(_renew());
+                return null;
+              },
+            ),
           ),
         ),
       ),

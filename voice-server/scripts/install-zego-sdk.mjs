@@ -12,5 +12,18 @@ if (createHash('sha256').update(bytes).digest('hex') !== expected) {
 }
 const directory = new URL('../vendor/', import.meta.url);
 await mkdir(directory, { recursive: true });
-await writeFile(new URL('zegoServerAssistant.cjs', directory), bytes);
-console.log('Pinned ZEGOCLOUD server SDK verified.');
+// Keep the provider's wire format unchanged while suppressing debug
+// disclosures and refreshing its randomness using Node's CSPRNG.
+let source = bytes.toString('utf8');
+const patches = [
+  ["    console.log('plain text: ', plaintText);", ""],
+  ["    console.log('iv', iv);", ""],
+  ["return Math.ceil((a + (b - a)) * Math.random());", "return crypto_1.randomInt(a, b + 1);"],
+  ["Math.floor(Math.random() * str.length)", "crypto_1.randomInt(str.length)"],
+];
+for (const [from, to] of patches) {
+  if (source.split(from).length !== 2) throw new Error('Pinned SDK patch no longer matches.');
+  source = source.replace(from, to);
+}
+await writeFile(new URL('zegoServerAssistant.cjs', directory), source);
+console.log('Pinned ZEGOCLOUD server SDK verified; debug logging removed.');
